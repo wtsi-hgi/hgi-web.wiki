@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="744.09448819"
+   height="1052.3622047"
+   id="svg2"
+   version="1.1"
+   inkscape:version="0.48.5 r10040"
+   sodipodi:docname="New document 1">
+  <defs
+     id="defs4">
+    <marker
+       inkscape:stockid="Arrow2Lstart"
+       orient="auto"
+       refY="0.0"
+       refX="0.0"
+       id="Arrow2Lstart"
+       style="overflow:visible">
+      <path
+         id="path3923"
+         style="fill-rule:evenodd;stroke-width:0.62500000;stroke-linejoin:round"
+         d="M 8.7185878,4.0337352 L -2.2072895,0.016013256 L 8.7185884,-4.0017078 C 6.9730900,-1.6296469 6.9831476,1.6157441 8.7185878,4.0337352 z "
+         transform="scale(1.1) translate(1,0)" />
+    </marker>
+    <marker
+       inkscape:stockid="Arrow2Lend"
+       orient="auto"
+       refY="0.0"
+       refX="0.0"
+       id="Arrow2Lend"
+       style="overflow:visible;">
+      <path
+         id="path3926"
+         style="fill-rule:evenodd;stroke-width:0.62500000;stroke-linejoin:round;"
+         d="M 8.7185878,4.0337352 L -2.2072895,0.016013256 L 8.7185884,-4.0017078 C 6.9730900,-1.6296469 6.9831476,1.6157441 8.7185878,4.0337352 z "
+         transform="scale(1.1) rotate(180) translate(1,0)" />
+    </marker>
+    <marker
+       inkscape:stockid="Arrow1Lstart"
+       orient="auto"
+       refY="0.0"
+       refX="0.0"
+       id="Arrow1Lstart"
+       style="overflow:visible">
+      <path
+         id="path3905"
+         d="M 0.0,0.0 L 5.0,-5.0 L -12.5,0.0 L 5.0,5.0 L 0.0,0.0 z "
+         style="fill-rule:evenodd;stroke:#000000;stroke-width:1.0pt"
+         transform="scale(0.8) translate(12.5,0)" />
+    </marker>
+    <marker
+       inkscape:stockid="Arrow1Mstart"
+       orient="auto"
+       refY="0.0"
+       refX="0.0"
+       id="Arrow1Mstart"
+       style="overflow:visible">
+      <path
+         id="path3911"
+         d="M 0.0,0.0 L 5.0,-5.0 L -12.5,0.0 L 5.0,5.0 L 0.0,0.0 z "
+         style="fill-rule:evenodd;stroke:#000000;stroke-width:1.0pt"
+         transform="scale(0.4) translate(10,0)" />
+    </marker>
+    <marker
+       inkscape:stockid="Arrow1Mend"
+       orient="auto"
+       refY="0.0"
+       refX="0.0"
+       id="Arrow1Mend"
+       style="overflow:visible;">
+      <path
+         id="path3914"
+         d="M 0.0,0.0 L 5.0,-5.0 L -12.5,0.0 L 5.0,5.0 L 0.0,0.0 z "
+         style="fill-rule:evenodd;stroke:#000000;stroke-width:1.0pt;"
+         transform="scale(0.4) rotate(180) translate(10,0)" />
+    </marker>
+  </defs>
+  <sodipodi:namedview
+     id="base"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageopacity="0.0"
+     inkscape:pageshadow="2"
+     inkscape:zoom="0.95214368"
+     inkscape:cx="185.28783"
+     inkscape:cy="495.33825"
+     inkscape:document-units="px"
+     inkscape:current-layer="layer1"
+     showgrid="false"
+     inkscape:window-width="1920"
+     inkscape:window-height="1178"
+     inkscape:window-x="1440"
+     inkscape:window-y="0"
+     inkscape:window-maximized="0" />
+  <metadata
+     id="metadata7">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title></dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <g
+       id="g5303"
+       transform="translate(-120.13908,52.964839)">
+      <g
+         transform="translate(320.46855,-382.29524)"
+         id="g3763">
+        <path
+           sodipodi:type="arc"
+           style="fill:#d7e3f4;fill-rule:evenodd;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           id="path2985"
+           sodipodi:cx="171.71779"
+           sodipodi:cy="502.5502"
+           sodipodi:rx="102.40051"
+           sodipodi:ry="102.40051"
+           d="m 274.1183,502.5502 c 0,56.55424 -45.84627,102.40051 -102.40051,102.40051 -56.55424,0 -102.400514,-45.84627 -102.400514,-102.40051 0,-56.55424 45.846274,-102.40051 102.400514,-102.40051 56.55424,0 102.40051,45.84627 102.40051,102.40051 z" />
+        <text
+           xml:space="preserve"
+           style="font-size:40px;font-style:normal;font-weight:normal;text-align:center;line-height:125%;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+           x="171.61525"
+           y="495.48868"
+           id="text3757"
+           sodipodi:linespacing="125%"><tspan
+             sodipodi:role="line"
+             id="tspan3759"
+             x="171.61525"
+             y="495.48868"
+             style="font-size:28px">Frontend</tspan><tspan
+             sodipodi:role="line"
+             x="171.61525"
+             y="530.48865"
+             id="tspan3761"
+             style="font-size:28px">Server</tspan></text>
+      </g>
+      <g
+         transform="translate(76.807852,150.18742)"
+         id="g3881">
+        <path
+           d="m 274.1183,502.5502 c 0,56.55424 -45.84627,102.40051 -102.40051,102.40051 -56.55424,0 -102.400514,-45.84627 -102.400514,-102.40051 0,-56.55424 45.846274,-102.40051 102.400514,-102.40051 56.55424,0 102.40051,45.84627 102.40051,102.40051 z"
+           sodipodi:ry="102.40051"
+           sodipodi:rx="102.40051"
+           sodipodi:cy="502.5502"
+           sodipodi:cx="171.71779"
+           id="path3797"
+           style="fill:#d7e3f4;fill-rule:evenodd;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           sodipodi:type="arc"
+           transform="translate(243.6607,-4.2010466)" />
+        <text
+           sodipodi:linespacing="125%"
+           id="text3799"
+           y="491.28763"
+           x="415.27594"
+           style="font-size:40px;font-style:normal;font-weight:normal;text-align:center;line-height:125%;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+           xml:space="preserve"><tspan
+             style="font-size:28px"
+             id="tspan3803"
+             y="491.28763"
+             x="415.27594"
+             sodipodi:role="line">Backend</tspan><tspan
+             style="font-size:28px"
+             y="526.2876"
+             x="415.27594"
+             sodipodi:role="line"
+             id="tspan3811">API Server</tspan></text>
+      </g>
+      <path
+         transform="translate(320.46855,-117.62931)"
+         sodipodi:type="arc"
+         style="fill:#fff6d5;fill-rule:evenodd;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         id="path3815"
+         sodipodi:cx="171.71779"
+         sodipodi:cy="502.5502"
+         sodipodi:rx="102.40051"
+         sodipodi:ry="102.40051"
+         d="m 274.1183,502.5502 c 0,56.55424 -45.84627,102.40051 -102.40051,102.40051 -56.55424,0 -102.400514,-45.84627 -102.400514,-102.40051 0,-56.55424 45.846274,-102.40051 102.400514,-102.40051 56.55424,0 102.40051,45.84627 102.40051,102.40051 z" />
+      <text
+         xml:space="preserve"
+         style="font-size:40px;font-style:normal;font-weight:normal;text-align:center;line-height:125%;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         x="492.0838"
+         y="395.35938"
+         id="text3817"
+         sodipodi:linespacing="125%"><tspan
+           sodipodi:role="line"
+           x="492.0838"
+           y="395.35938"
+           id="tspan3821"
+           style="font-size:28px">Frontend</tspan></text>
+      <g
+         transform="translate(-102.92564,-11.552878)"
+         id="g3855">
+        <path
+           d="m 274.1183,502.5502 c 0,56.55424 -45.84627,102.40051 -102.40051,102.40051 -56.55424,0 -102.400514,-45.84627 -102.400514,-102.40051 0,-56.55424 45.846274,-102.40051 102.400514,-102.40051 56.55424,0 102.40051,45.84627 102.40051,102.40051 z"
+           sodipodi:ry="102.40051"
+           sodipodi:rx="102.40051"
+           sodipodi:cy="502.5502"
+           sodipodi:cx="171.71779"
+           id="path3833"
+           style="fill:#d7e3f4;fill-rule:evenodd;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           sodipodi:type="arc"
+           transform="matrix(0.58140603,0,0,0.58140603,347.71244,532.95437)" />
+        <text
+           sodipodi:linespacing="125%"
+           id="text3835"
+           y="821.10492"
+           x="447.49551"
+           style="font-size:40px;font-style:normal;font-weight:normal;text-align:center;line-height:125%;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+           xml:space="preserve"><tspan
+             style="font-size:16px"
+             y="821.10492"
+             x="447.49551"
+             id="tspan3837"
+             sodipodi:role="line">Service</tspan><tspan
+             style="font-size:16px"
+             id="tspan3839"
+             y="841.10492"
+             x="447.49551"
+             sodipodi:role="line">API Server</tspan></text>
+      </g>
+      <g
+         id="g3871"
+         transform="translate(192.19789,-11.552878)">
+        <path
+           transform="matrix(0.58140603,0,0,0.58140603,347.71244,532.95437)"
+           sodipodi:type="arc"
+           style="fill:#d7e3f4;fill-rule:evenodd;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           id="path3873"
+           sodipodi:cx="171.71779"
+           sodipodi:cy="502.5502"
+           sodipodi:rx="102.40051"
+           sodipodi:ry="102.40051"
+           d="m 274.1183,502.5502 c 0,56.55424 -45.84627,102.40051 -102.40051,102.40051 -56.55424,0 -102.400514,-45.84627 -102.400514,-102.40051 0,-56.55424 45.846274,-102.40051 102.400514,-102.40051 56.55424,0 102.40051,45.84627 102.40051,102.40051 z" />
+        <text
+           xml:space="preserve"
+           style="font-size:40px;font-style:normal;font-weight:normal;text-align:center;line-height:125%;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+           x="447.49551"
+           y="821.10492"
+           id="text3875"
+           sodipodi:linespacing="125%"><tspan
+             sodipodi:role="line"
+             id="tspan3877"
+             x="447.49551"
+             y="821.10492"
+             style="font-size:16px">Service</tspan><tspan
+             sodipodi:role="line"
+             x="447.49551"
+             y="841.10492"
+             id="tspan3879"
+             style="font-size:16px">API Server</tspan></text>
+      </g>
+      <g
+         transform="translate(44.636143,44.11099)"
+         id="g3887">
+        <path
+           d="m 274.1183,502.5502 c 0,56.55424 -45.84627,102.40051 -102.40051,102.40051 -56.55424,0 -102.400514,-45.84627 -102.400514,-102.40051 0,-56.55424 45.846274,-102.40051 102.400514,-102.40051 56.55424,0 102.40051,45.84627 102.40051,102.40051 z"
+           sodipodi:ry="102.40051"
+           sodipodi:rx="102.40051"
+           sodipodi:cy="502.5502"
+           sodipodi:cx="171.71779"
+           id="path3889"
+           style="fill:#d7e3f4;fill-rule:evenodd;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+           sodipodi:type="arc"
+           transform="matrix(0.58140603,0,0,0.58140603,347.71244,532.95437)" />
+        <text
+           sodipodi:linespacing="125%"
+           id="text3891"
+           y="821.10492"
+           x="447.49551"
+           style="font-size:40px;font-style:normal;font-weight:normal;text-align:center;line-height:125%;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+           xml:space="preserve"><tspan
+             style="font-size:16px"
+             y="821.10492"
+             x="447.49551"
+             id="tspan3893"
+             sodipodi:role="line">Service</tspan><tspan
+             style="font-size:16px"
+             id="tspan3895"
+             y="841.10492"
+             x="447.49551"
+             sodipodi:role="line">API Server</tspan></text>
+      </g>
+      <path
+         sodipodi:nodetypes="cc"
+         inkscape:connector-curvature="0"
+         id="path3899"
+         d="m 420.10466,725.73081 -38.23402,38.23402"
+         style="fill:none;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;marker-start:url(#Arrow2Lstart);marker-end:url(#Arrow2Lend)" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;marker-start:url(#Arrow2Lstart);marker-end:url(#Arrow2Lend)"
+         d="M 601.6994,763.96483 563.46538,725.73081"
+         id="path5287"
+         inkscape:connector-curvature="0"
+         sodipodi:nodetypes="cc" />
+      <path
+         sodipodi:nodetypes="cc"
+         inkscape:connector-curvature="0"
+         id="path5289"
+         d="m 492.18634,753.52119 0,54.07106"
+         style="fill:none;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;marker-start:url(#Arrow2Lstart);marker-end:url(#Arrow2Lend)" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;marker-start:url(#Arrow2Lstart);marker-end:url(#Arrow2Lend)"
+         d="m 492.18634,489.90551 0,54.07106"
+         id="path5296"
+         inkscape:connector-curvature="0"
+         sodipodi:nodetypes="cc" />
+      <path
+         sodipodi:nodetypes="cc"
+         inkscape:connector-curvature="0"
+         id="path5298"
+         d="m 492.18634,225.23957 0,54.07106"
+         style="fill:none;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;marker-start:url(#Arrow2Lstart);marker-end:url(#Arrow2Lend)" />
+    </g>
+  </g>
+</svg>

@@ -64,9 +64,30 @@ a token can be created that serialises appropriate user information
 consume.
 
 A token can be passed using HTTP authentication, using the "Bearer"
-keyword. Tokens should be decomposable into a basic authentication
+keyword. Tokens should be decomposable into a HTTP basic authentication
 username and password pair, for backwards compatibility.
+
+Don't go to the trouble of, say, OAuth.
 
 ## Backend
 
-[Write something here.]
+All APIs must use a hypermedia model. All the better if a consensus is
+reached (e.g., on media type, etc.), to simplify coding of frontend
+clients.
+
+### Central API
+
+The backend API acts as a central controller/gateway to service APIs.
+Therefore, it must have knowledge of them (their name and URL), so they
+can be routed, as well as allowing their administration. Likewise, the
+potential to be used by multiple clients (e.g., web-based, native, etc.)
+should be encapsulated (again, as a gateway to the client's server).
+
+### Service APIs
+
+These can be arbitrary, just so long as they serve data using recognised
+hypermedia.
+
+## Diagram
+
+![Architecture](images/design.svg)
