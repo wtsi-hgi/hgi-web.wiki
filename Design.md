@@ -90,4 +90,4 @@ hypermedia.
 
 ## Diagram
 
-![Architecture](images/design.svg)
+![Architecture](https://rawgit.com/wiki/wtsi-hgi/hgi-web/images/design.svg)
