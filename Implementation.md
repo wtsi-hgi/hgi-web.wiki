@@ -1,3 +1,0 @@
-# Implementation
-
-[Write something here.]

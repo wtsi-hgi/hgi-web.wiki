@@ -51,7 +51,10 @@ backend end-point. For example:
     Frontend URL:
     http://frontend/abc123/foo/bar
 
-An isomorphic approach should at least be tried...
+Architectural goals:
+
+* Isomorphic (desired)
+* Reactive (essential)
 
 ### Security
 
