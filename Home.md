@@ -3,7 +3,7 @@
 Out-of-band documentation and supporting materials for the HGI web
 services stack.
 
-* [Design](Design.md)
+* [Design](Design)
 * Presentations
   * [Isomorphic JavaScript](https://speakerdeck.com/xophmeister/isomorphic-javascript)
   * [HTTP and Me (How I Learned to HATEOAS and Love to REST)](https://speakerdeck.com/xophmeister/http-and-me)
