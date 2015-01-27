@@ -54,7 +54,7 @@ backend end-point. For example:
 Architectural goals:
 
 * Isomorphic (desired)
-* Reactive (essential)
+* Responsive (essential)
 
 ### Security
 
