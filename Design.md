@@ -110,6 +110,9 @@ Initial services:
 * Project administration
 * HPC cluster metrics (e.g., Lustre usage, CPU efficiency of jobs, etc.)
 
+Services *should* be able to standalone; they are only proxied through
+the central gateway for convenience and security.
+
 ## Diagram
 
 ![Architecture](https://rawgit.com/wiki/wtsi-hgi/hgi-web/images/design.svg)
