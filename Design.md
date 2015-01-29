@@ -56,6 +56,17 @@ Architectural goals:
 * Isomorphic (desired)
 * Responsive (essential)
 
+The frontend should be able to consume at least the following media
+types, in order of preference:
+
+* A JSON-based hypermedia format
+* XML with XLink, etc.
+* XHTML
+
+n.b., Due to the semantics of XHTML being deficient (e.g., can't PUT,
+etc.), HTML will be considered "read only mode", as far as practically
+possible.
+
 ### Security
 
 Authentication and authorisation are ultimately the backend's problem,
@@ -76,7 +87,9 @@ Don't go to the trouble of, say, OAuth.
 
 All APIs must use a hypermedia model. All the better if a consensus is
 reached (e.g., on media type, etc.), to simplify coding of frontend
-clients.
+clients. Multiple media type support -- as described above -- is to be
+encouraged, largely to force API developers to separate out their
+serialisation logic.
 
 ### Central API
 
@@ -90,6 +103,12 @@ should be encapsulated (again, as a gateway to the client's server).
 
 These can be arbitrary, just so long as they serve data using recognised
 hypermedia.
+
+Initial services:
+
+* User, group and quota administration
+* Project administration
+* HPC cluster metrics (e.g., Lustre usage, CPU efficiency of jobs, etc.)
 
 ## Diagram
 
