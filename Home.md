@@ -9,5 +9,5 @@ services stack.
   * [HTTP and Me (How I Learned to HATEOAS and Love to REST)](https://speakerdeck.com/xophmeister/http-and-me)
 * Implementation
   * Security
-  * [Frontend](Implementation/Frontend)
+  * [Frontend](Frontend)
   * Backend
