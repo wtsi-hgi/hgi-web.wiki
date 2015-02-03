@@ -1,6 +1,4 @@
-# Frontend
-
-## Technology Stack
+# Frontend Technology Stack
 
 The JavaScript world currently suffers from a problem of significant
 churn. As such, the "best" components to use in our stack today are
@@ -24,3 +22,23 @@ couple of weeks] which we're betting the farm on:
   assets to the client; hopefully with lazy-loading, wherever
   appropriate.
 * [**Gulp**](http://gulpjs.com) will be our build system.
+
+## Rendr
+
+...
+
+## React
+
+...
+
+## Bootstrap
+
+...
+
+## Webpack
+
+...
+
+## Gulp
+
+...
