@@ -14,8 +14,8 @@ couple of weeks] which we're betting the farm on:
 * **[Express](http://expressjs.com/)** will be used as the ultimate HTTP
   framework.
 
-* [**Rendr**](https://github.com/rendrjs/rendr) will provide our
-  isomorphic application backbone.
+* [**Rendr**](http://rendrjs.github.io) will provide our isomorphic
+  application backbone.
 
 * [**React**](http://facebook.github.io/react) will be used to generate
   and manipulate our frontend views.
