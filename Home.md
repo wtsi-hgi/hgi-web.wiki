@@ -8,7 +8,7 @@ services stack.
   * [Isomorphic JavaScript](https://speakerdeck.com/xophmeister/isomorphic-javascript)
   * [HTTP and Me (How I Learned to HATEOAS and Love to REST)](https://speakerdeck.com/xophmeister/http-and-me)
 * Implementation
-  * Security
+  * [Security](Security)
   * Frontend
     * [Technology Stack](TechStack)
     * [User Interface Design](UI)

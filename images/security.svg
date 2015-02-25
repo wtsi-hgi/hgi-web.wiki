@@ -1,0 +1,683 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="1052.3622"
+   height="744.09448"
+   id="svg2"
+   version="1.1"
+   inkscape:version="0.48.5 r10040"
+   sodipodi:docname="security.svg">
+  <defs
+     id="defs4">
+    <marker
+       style="overflow:visible"
+       id="Arrow2Lend"
+       refX="0"
+       refY="0"
+       orient="auto"
+       inkscape:stockid="Arrow2Lend">
+      <path
+         transform="matrix(-1.1,0,0,-1.1,-1.1,0)"
+         d="M 8.7185878,4.0337352 -2.2072895,0.01601326 8.7185884,-4.0017078 c -1.7454984,2.3720609 -1.7354408,5.6174519 -6e-7,8.035443 z"
+         style="fill-rule:evenodd;stroke-width:0.625;stroke-linejoin:round"
+         id="path3978"
+         inkscape:connector-curvature="0" />
+    </marker>
+    <marker
+       style="overflow:visible"
+       id="Arrow1Lstart"
+       refX="0"
+       refY="0"
+       orient="auto"
+       inkscape:stockid="Arrow1Lstart">
+      <path
+         transform="matrix(0.8,0,0,0.8,10,0)"
+         style="fill-rule:evenodd;stroke:#000000;stroke-width:1pt"
+         d="M 0,0 5,-5 -12.5,0 5,5 0,0 z"
+         id="path3957"
+         inkscape:connector-curvature="0" />
+    </marker>
+    <marker
+       style="overflow:visible"
+       id="Arrow1Lend"
+       refX="0"
+       refY="0"
+       orient="auto"
+       inkscape:stockid="Arrow1Lend">
+      <path
+         transform="matrix(-0.8,0,0,-0.8,-10,0)"
+         style="fill-rule:evenodd;stroke:#000000;stroke-width:1pt"
+         d="M 0,0 5,-5 -12.5,0 5,5 0,0 z"
+         id="path3960"
+         inkscape:connector-curvature="0" />
+    </marker>
+  </defs>
+  <sodipodi:namedview
+     id="base"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageopacity="0.0"
+     inkscape:pageshadow="2"
+     inkscape:zoom="0.7"
+     inkscape:cx="319.47166"
+     inkscape:cy="362.79942"
+     inkscape:document-units="px"
+     inkscape:current-layer="layer1-8"
+     showgrid="false"
+     inkscape:window-width="1324"
+     inkscape:window-height="852"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="0" />
+  <metadata
+     id="metadata7">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(0,-308.2677)">
+    <g
+       id="layer1-8"
+       inkscape:label="Layer 1"
+       transform="matrix(0.51525024,0,0,0.51525024,500.14651,479.32577)">
+      <rect
+         ry="37.375645"
+         y="-199.80901"
+         x="359.72815"
+         height="222.82526"
+         width="334.28571"
+         id="rect3898"
+         style="fill:#d5e5ff;stroke:#000000;stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none" />
+      <text
+         sodipodi:linespacing="125%"
+         id="text3900"
+         y="-125.85126"
+         x="526.20441"
+         style="font-size:40px;font-style:normal;font-weight:normal;text-align:center;line-height:125%;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         xml:space="preserve"><tspan
+           y="-125.85126"
+           x="526.20441"
+           sodipodi:role="line"
+           id="tspan3904">Manual Auth</tspan></text>
+      <flowRoot
+         transform="translate(352.52294,-402.53814)"
+         style="font-size:40px;font-style:normal;font-weight:normal;text-align:start;line-height:125%;letter-spacing:0px;word-spacing:0px;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         id="flowRoot3906"
+         xml:space="preserve"><flowRegion
+           id="flowRegion3908"><rect
+             style="text-align:start;text-anchor:start;fill:#000000"
+             y="312.93051"
+             x="54.548237"
+             height="136.37059"
+             width="290.92392"
+             id="rect3910" /></flowRegion><flowPara
+           style="font-size:18px;text-align:start;text-anchor:start;fill:#000000"
+           id="flowPara3912">Basic auth prompt from browser. Redirect to app if validated, otherwise 401</flowPara></flowRoot>      <text
+         xml:space="preserve"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#d7eef4;fill-opacity:1;stroke:none;font-family:Sans"
+         x="137.14285"
+         y="-106.92353"
+         id="text4976"
+         sodipodi:linespacing="125%"><tspan
+           sodipodi:role="line"
+           id="tspan4978"
+           x="137.14285"
+           y="-106.92353" /></text>
+      <path
+         style="fill:none;stroke:#000000;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:4, 4;stroke-dashoffset:0"
+         d="m 43.142849,442.23005 0,135.36044"
+         id="path6544"
+         inkscape:connector-curvature="0" />
+      <rect
+         y="172.36218"
+         x="-120"
+         height="272.85715"
+         width="334.28571"
+         id="rect3042"
+         style="fill:#fff6d5;stroke:#000000" />
+      <text
+         sodipodi:linespacing="125%"
+         id="text3812"
+         y="252.42145"
+         x="-57.48439"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         xml:space="preserve"><tspan
+           y="252.42145"
+           x="-57.48439"
+           id="tspan3814"
+           sodipodi:role="line">Client App</tspan></text>
+      <flowRoot
+         transform="translate(-147.42858,-24.285715)"
+         style="font-size:40px;font-style:normal;font-weight:normal;text-align:justify;line-height:125%;letter-spacing:0px;word-spacing:0px;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         id="flowRoot3820"
+         xml:space="preserve"><flowRegion
+           id="flowRegion3822"><rect
+             style="text-align:justify;text-anchor:start"
+             y="312.93051"
+             x="54.548237"
+             height="136.37059"
+             width="290.92392"
+             id="rect3824" /></flowRegion><flowPara
+           style="font-size:18px;text-align:justify;text-anchor:start"
+           id="flowPara3826"><flowSpan
+   id="flowSpan3830"
+   style="text-align:start;text-anchor:start">Server: If Authorization response header doesn't exist or doesn't validate, then inject the &lt;noscript&gt; block into the client HTML to handle non-JavaScript client </flowSpan>authentication</flowPara></flowRoot>      <rect
+         style="fill:#fff6d5;stroke:#000000"
+         id="rect3880"
+         width="334.28571"
+         height="272.85715"
+         x="359.5238"
+         y="172.40443" />
+      <text
+         xml:space="preserve"
+         style="font-size:40px;font-style:normal;font-weight:normal;text-align:center;line-height:125%;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         x="526"
+         y="246.36218"
+         id="text3882"
+         sodipodi:linespacing="125%"><tspan
+           sodipodi:role="line"
+           id="tspan3884"
+           x="526"
+           y="246.36218">Manual Auth</tspan><tspan
+           id="tspan3896"
+           sodipodi:role="line"
+           x="526"
+           y="296.36218">Guidence</tspan></text>
+      <flowRoot
+         xml:space="preserve"
+         id="flowRoot3886"
+         style="font-size:40px;font-style:normal;font-weight:normal;text-align:start;line-height:125%;letter-spacing:0px;word-spacing:0px;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         transform="translate(330.07492,17.172783)"><flowRegion
+           id="flowRegion3888"><rect
+             id="rect3890"
+             width="290.92392"
+             height="136.37059"
+             x="54.548237"
+             y="312.93051"
+             style="text-align:start;text-anchor:start" /></flowRegion><flowPara
+           id="flowPara3892"
+           style="font-size:18px;text-align:start;text-anchor:start">Static page with non-JavaScript flow instructions, including basic authentication token from the token provider</flowPara></flowRoot>      <text
+         sodipodi:linespacing="125%"
+         id="text3916"
+         y="110.90001"
+         x="639.42657"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         xml:space="preserve"><tspan
+           id="tspan3918"
+           sodipodi:role="line"
+           x="639.42657"
+           y="110.90001" /></text>
+      <path
+         style="fill:none;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;marker-end:url(#Arrow1Lend)"
+         d="m 526.68427,172.43094 0,-146.472121"
+         id="path4763"
+         inkscape:connector-curvature="0" />
+      <path
+         inkscape:connector-curvature="0"
+         id="path4397"
+         d="m 213.14219,309.15826 146.47212,0"
+         style="fill:none;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;marker-end:url(#Arrow1Lend)" />
+      <text
+         sodipodi:linespacing="125%"
+         id="text4765"
+         y="297.01614"
+         x="260.29324"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         xml:space="preserve"><tspan
+           style="font-size:20px"
+           y="297.01614"
+           x="260.29324"
+           id="tspan4767"
+           sodipodi:role="line">No JS</tspan></text>
+      <flowRoot
+         transform="translate(551.32644,21.440946)"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         id="flowRoot4769"
+         xml:space="preserve"><flowRegion
+           id="flowRegion4771"><rect
+             y="293.73761"
+             x="-366.68536"
+             height="131.31982"
+             width="204.05081"
+             id="rect4773" /></flowRegion><flowPara
+           style="font-size:20px;text-align:center;text-anchor:middle"
+           id="flowPara4775">Meta Refresh</flowPara></flowRoot>      <text
+         transform="matrix(0,-1,1,0,0,0)"
+         sodipodi:linespacing="125%"
+         id="text4788"
+         y="508.98792"
+         x="-155.17633"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         xml:space="preserve"><tspan
+           style="font-size:20px"
+           y="508.98792"
+           x="-155.17633"
+           id="tspan4790"
+           sodipodi:role="line">Follow Link</tspan></text>
+      <path
+         inkscape:connector-curvature="0"
+         id="path4792"
+         d="m 360.63069,-88.106272 -313.256585,0 0,259.621622"
+         style="fill:none;stroke:#000000;stroke-width:0.98753721px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;marker-end:url(#Arrow1Lend)" />
+      <text
+         sodipodi:linespacing="125%"
+         id="text4980"
+         y="-101.06639"
+         x="178.82382"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         xml:space="preserve"><tspan
+           style="font-size:20px"
+           y="-101.06639"
+           x="178.82382"
+           id="tspan4982"
+           sodipodi:role="line">Valid</tspan></text>
+      <path
+         style="fill:none;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;marker-end:url(#Arrow1Lend)"
+         d="m 695.4279,-87.9846 146.47212,0"
+         id="path4986"
+         inkscape:connector-curvature="0" />
+      <text
+         xml:space="preserve"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         x="735.76257"
+         y="-102.12672"
+         id="text4988"
+         sodipodi:linespacing="125%"><tspan
+           sodipodi:role="line"
+           id="tspan4990"
+           x="735.76257"
+           y="-102.12672"
+           style="font-size:20px">Invalid</tspan></text>
+      <rect
+         style="fill:#de8787;stroke:#000000;stroke-width:1;stroke-miterlimit:4;stroke-dasharray:none"
+         id="rect5002"
+         width="170.16199"
+         height="117.82481"
+         x="841.37939"
+         y="-142.04053" />
+      <text
+         xml:space="preserve"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         x="887.99811"
+         y="-70.807053"
+         id="text5004"
+         sodipodi:linespacing="125%"><tspan
+           sodipodi:role="line"
+           id="tspan5006"
+           x="887.99811"
+           y="-70.807053">401</tspan></text>
+      <path
+         transform="matrix(1.2293727,0,0,1.2251668,-139.26565,-48.164717)"
+         d="m 676.80223,599.81384 c 0,41.84189 -60.82907,75.76145 -135.86552,75.76145 -75.03646,0 -135.86553,-33.91956 -135.86553,-75.76145 0,-41.84189 60.82907,-75.76144 135.86553,-75.76144 75.03645,0 135.86552,33.91955 135.86552,75.76144 z"
+         sodipodi:ry="75.761444"
+         sodipodi:rx="135.86552"
+         sodipodi:cy="599.81384"
+         sodipodi:cx="540.93671"
+         id="path5020"
+         style="fill:#d5e5ff;stroke:#000000;stroke-width:0.81481797;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+         sodipodi:type="arc" />
+      <text
+         sodipodi:linespacing="125%"
+         id="text5022"
+         y="676.61938"
+         x="523.80383"
+         style="font-size:40px;font-style:normal;font-weight:normal;text-align:center;line-height:125%;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         xml:space="preserve"><tspan
+           y="676.61938"
+           x="523.80383"
+           id="tspan5024"
+           sodipodi:role="line">Token</tspan><tspan
+           id="tspan5026"
+           y="726.61938"
+           x="523.80383"
+           sodipodi:role="line">Provider</tspan></text>
+      <path
+         inkscape:connector-curvature="0"
+         id="path5028"
+         d="m 526.68427,593.66455 0,-146.47212"
+         style="fill:none;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;marker-start:url(#Arrow1Lstart);marker-mid:none;marker-end:url(#Arrow1Lend)" />
+      <text
+         xml:space="preserve"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         x="-554.62384"
+         y="508.98792"
+         id="text5030"
+         sodipodi:linespacing="125%"
+         transform="matrix(0,-1,1,0,0,0)"><tspan
+           sodipodi:role="line"
+           id="tspan5032"
+           x="-554.62384"
+           y="508.98792"
+           style="font-size:20px">IFrame</tspan></text>
+      <rect
+         style="fill:#fff6d5;stroke:#000000;stroke-width:1;stroke-miterlimit:4;stroke-dasharray:none"
+         id="rect5036"
+         width="334.40207"
+         height="212.97351"
+         x="-124.05818"
+         y="579.44684"
+         ry="45.159298" />
+      <text
+         xml:space="preserve"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         x="-72.423553"
+         y="659.56433"
+         id="text5038"
+         sodipodi:linespacing="125%"><tspan
+           sodipodi:role="line"
+           id="tspan5040"
+           x="-72.423553"
+           y="659.56433">Client Code</tspan></text>
+      <flowRoot
+         xml:space="preserve"
+         id="flowRoot5042"
+         style="font-size:40px;font-style:normal;font-weight:normal;text-align:start;line-height:125%;letter-spacing:0px;word-spacing:0px;text-anchor:start;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         transform="translate(-151.42858,382.85714)"><flowRegion
+           id="flowRegion5044"><rect
+             id="rect5046"
+             width="290.92392"
+             height="136.37059"
+             x="54.548237"
+             y="312.93051"
+             style="text-align:start;text-anchor:start" /></flowRegion><flowPara
+           id="flowPara5048"
+           style="font-size:18px;text-align:start;text-anchor:start">XHR to token provider to get JSON token, which is injected into subsequent API calls</flowPara></flowRoot>      <path
+         style="fill:none;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;marker-start:url(#Arrow1Lstart);marker-mid:none;marker-end:url(#Arrow1Lend)"
+         d="m 211.70286,686.45955 146.47212,0"
+         id="path6538"
+         inkscape:connector-curvature="0" />
+      <text
+         sodipodi:linespacing="125%"
+         id="text6540"
+         y="668.76318"
+         x="263.60593"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         xml:space="preserve"><tspan
+           id="tspan5091"
+           style="font-size:20px"
+           y="668.76318"
+           x="263.60593"
+           sodipodi:role="line">XHR</tspan></text>
+      <path
+         sodipodi:type="arc"
+         style="fill:#d5e5ff;stroke:#000000;stroke-width:0.81481797;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+         id="path3854"
+         sodipodi:cx="540.93671"
+         sodipodi:cy="599.81384"
+         sodipodi:rx="135.86552"
+         sodipodi:ry="75.761444"
+         d="m 676.80223,599.81384 c 0,41.84189 -60.82907,75.76145 -135.86552,75.76145 -75.03646,0 -135.86553,-33.91956 -135.86553,-75.76145 0,-41.84189 60.82907,-75.76144 135.86553,-75.76144 75.03645,0 135.86552,33.91955 135.86552,75.76144 z"
+         transform="matrix(1.2293727,0,0,1.2251668,-1106.0443,-48.164717)" />
+      <path
+         inkscape:connector-curvature="0"
+         id="path3856"
+         d="m -271.62186,686.45955 146.47212,0"
+         style="fill:none;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;marker-start:url(#Arrow1Lstart);marker-mid:none;marker-end:url(#Arrow1Lend)" />
+      <text
+         xml:space="preserve"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         x="-219.71881"
+         y="668.76318"
+         id="text3858"
+         sodipodi:linespacing="125%"><tspan
+           sodipodi:role="line"
+           id="tspan3860"
+           x="-219.71881"
+           y="668.76318"
+           style="font-size:20px">XHR</tspan></text>
+      <text
+         sodipodi:linespacing="125%"
+         id="text3862"
+         y="701.28735"
+         x="-470.86548"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         xml:space="preserve"><tspan
+           y="701.28735"
+           x="-470.86548"
+           id="tspan3864"
+           sodipodi:role="line">API</tspan></text>
+      <path
+         sodipodi:nodetypes="ccc"
+         style="fill:none;stroke:#000000;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:4, 4;stroke-dashoffset:0;marker-end:none"
+         d="m -120.69909,308.7332 -319.64509,0 0,283.70046"
+         id="path3866"
+         inkscape:connector-curvature="0" />
+      <text
+         transform="matrix(0,-1,1,0,0,0)"
+         sodipodi:linespacing="125%"
+         id="text4054"
+         y="22.469419"
+         x="-518.13293"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         xml:space="preserve"><tspan
+           style="font-size:20px"
+           y="22.469419"
+           x="-518.13293"
+           id="tspan4056"
+           sodipodi:role="line">JS</tspan></text>
+      <text
+         sodipodi:linespacing="125%"
+         id="text4068"
+         y="296.37277"
+         x="-386.22964"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         xml:space="preserve"><tspan
+           style="font-size:20px"
+           y="296.37277"
+           x="-386.22964"
+           id="tspan4070"
+           sodipodi:role="line">No JS: Static Fallback</tspan></text>
+      <text
+         xml:space="preserve"
+         style="font-size:40px;font-style:normal;font-weight:normal;text-align:center;line-height:125%;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         x="-281.00992"
+         y="334.02103"
+         id="text4072"
+         sodipodi:linespacing="125%"><tspan
+           sodipodi:role="line"
+           id="tspan4074"
+           x="-281.00992"
+           y="334.02103"
+           style="font-size:20px;text-align:center;text-anchor:middle">Basic Auth Persists</tspan><tspan
+           id="tspan4086"
+           sodipodi:role="line"
+           x="-281.00992"
+           y="359.02103"
+           style="font-size:20px;text-align:center;text-anchor:middle">through Request</tspan></text>
+      <text
+         sodipodi:linespacing="125%"
+         id="text4076"
+         y="720.08032"
+         x="-198.88451"
+         style="font-size:40px;font-style:normal;font-weight:normal;text-align:center;line-height:125%;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         xml:space="preserve"><tspan
+           style="font-size:20px"
+           id="tspan4080"
+           y="720.08032"
+           x="-198.88451"
+           sodipodi:role="line">Token Injected</tspan><tspan
+           style="font-size:20px"
+           id="tspan4082"
+           y="745.08032"
+           x="-198.88451"
+           sodipodi:role="line">into Request</tspan></text>
+      <path
+         inkscape:connector-curvature="0"
+         id="path4088"
+         d="m 74.678754,791.59503 c 17.34476,17.34476 17.34474,45.46618 -2e-5,62.81088 -17.34475,17.3448 -45.46614,17.3448 -62.8109,0 -17.0667206,-17.0667 -17.3800006,-44.6391 -0.70547,-62.08919"
+         style="fill:none;stroke:#000000;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dashoffset:0;marker-end:url(#Arrow1Lend)" />
+      <text
+         xml:space="preserve"
+         style="font-size:40px;font-style:normal;font-weight:normal;text-align:center;line-height:125%;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         x="42.405548"
+         y="897.1225"
+         id="text5021"
+         sodipodi:linespacing="125%"><tspan
+           id="tspan5025"
+           sodipodi:role="line"
+           x="42.405548"
+           y="897.1225"
+           style="font-size:20px;text-align:center;text-anchor:middle">Shibboleth Keepalive Heartbeat</tspan><tspan
+           id="tspan5081"
+           sodipodi:role="line"
+           x="42.405548"
+           y="922.1225"
+           style="font-size:20px;text-align:center;text-anchor:middle">(XHR can't intercept 302 to SSO)</tspan></text>
+      <path
+         inkscape:connector-curvature="0"
+         d="m -122.47061,811.08741 c -0.41002,52.63214 -244.76889,0.45889 -242.72695,51.10041 m -242.86329,-51.10041 c 0.41002,52.63214 244.76889,0.45889 242.72695,51.10041"
+         style="fill:none;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         id="path5047" />
+      <flowRoot
+         style="font-size:20px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         id="flowRoot5055"
+         xml:space="preserve"><flowRegion
+           id="flowRegion5057"><rect
+             style="font-size:20px"
+             y="874.70605"
+             x="-599.21301"
+             height="143.02823"
+             width="457.69034"
+             id="rect5059" /></flowRegion><flowPara
+           id="flowPara5061" /></flowRoot>      <flowRoot
+         transform="translate(25.853411,4)"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         id="flowRoot5063"
+         xml:space="preserve"><flowRegion
+           id="flowRegion5065"><rect
+             y="873.2005"
+             x="-567.59619"
+             height="140.01718"
+             width="362.84042"
+             id="rect5067" /></flowRegion><flowPara
+           style="font-size:20px"
+           id="flowPara5069">JS: Shibboleth session kept alive by heartbeat; when token expires, API responds with 401, which is picked up by client API to negotiate a new token with the provider</flowPara></flowRoot>      <path
+         id="path5071"
+         style="fill:none;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="m -656.53812,779.5277 c -52.63214,-0.41 -0.45889,-244.76887 -51.10041,-242.72693 m 51.10041,-242.86329 c -52.63215,0.41002 -0.45889,244.76889 -51.10041,242.72695"
+         inkscape:connector-curvature="0" />
+      <flowRoot
+         xml:space="preserve"
+         id="flowRoot5073"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         transform="translate(-343.54778,-461.43384)"><flowRegion
+           id="flowRegion5075"><rect
+             id="rect5077"
+             width="186.68985"
+             height="274.01202"
+             x="-567.59619"
+             y="873.2005" /></flowRegion><flowPara
+           id="flowPara5079"
+           style="font-size:20px">No JS: When token expires, client server interprets API's 401 to re-negotiate manual authentication. If the Shibboleth session expires, the app will bail-out to the SSO</flowPara></flowRoot>      <text
+         xml:space="preserve"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         x="261.78952"
+         y="721.45776"
+         id="text5087"
+         sodipodi:linespacing="125%"><tspan
+           sodipodi:role="line"
+           id="tspan5089"
+           x="261.78952"
+           y="721.45776"
+           style="font-size:20px">JSON</tspan></text>
+      <text
+         transform="matrix(0,-1,1,0,0,0)"
+         sodipodi:linespacing="125%"
+         id="text5095"
+         y="557.66028"
+         x="-548.77911"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         xml:space="preserve"><tspan
+           style="font-size:20px"
+           y="557.66028"
+           x="-548.77911"
+           id="tspan5097"
+           sodipodi:role="line">HTML</tspan></text>
+      <path
+         inkscape:connector-curvature="0"
+         id="path5099"
+         d="M -749.76903,267.96527 120.44482,-198.75842"
+         style="fill:none;stroke:#000000;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:1, 6;stroke-dashoffset:0" />
+      <text
+         transform="translate(0,-18)"
+         sodipodi:linespacing="125%"
+         id="text5101"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#808080;fill-opacity:1;stroke:none;font-family:Sans"
+         xml:space="preserve"><textPath
+           id="textPath5105"
+           xlink:href="#path5099"><tspan
+   id="tspan5103"
+   style="font-size:20px;fill:#808080">Shibboleth Gateway</tspan></textPath></text>
+      <text
+         transform="translate(24,22)"
+         sodipodi:linespacing="125%"
+         id="text5108"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#808080;fill-opacity:1;stroke:none;font-family:Sans"
+         xml:space="preserve"><textPath
+           id="textPath5112"
+           xlink:href="#path5099"><tspan
+   id="tspan5110"
+   style="font-size:20px;fill:#808080">Shibboleth Session</tspan></textPath></text>
+      <path
+         sodipodi:type="arc"
+         style="fill:#d5e5ff;stroke:#000000;stroke-width:0.81481797;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+         id="path5115"
+         sodipodi:cx="540.93671"
+         sodipodi:cy="599.81384"
+         sodipodi:rx="135.86552"
+         sodipodi:ry="75.761444"
+         d="m 676.80223,599.81384 c 0,41.84189 -60.82907,75.76145 -135.86552,75.76145 -75.03646,0 -135.86553,-33.91956 -135.86553,-75.76145 0,-41.84189 60.82907,-75.76144 135.86553,-75.76144 75.03645,0 135.86552,33.91955 135.86552,75.76144 z"
+         transform="matrix(1.2293727,0,0,1.2251668,-1167.5633,-862.67284)" />
+      <text
+         xml:space="preserve"
+         style="font-size:40px;font-style:normal;font-weight:normal;text-align:center;line-height:125%;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         x="-502.15009"
+         y="-137.88872"
+         id="text5117"
+         sodipodi:linespacing="125%"><tspan
+           sodipodi:role="line"
+           x="-502.15009"
+           y="-137.88872"
+           id="tspan5121">Shibboleth</tspan><tspan
+           id="tspan5125"
+           sodipodi:role="line"
+           x="-502.15009"
+           y="-87.888718">SSO</tspan></text>
+      <path
+         inkscape:connector-curvature="0"
+         id="path5127"
+         d="M -392.95124,-58.741314 -121.95038,170.10385"
+         style="fill:none;stroke:#000000;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;marker-end:url(#Arrow1Lend)" />
+      <text
+         transform="translate(93.198548,60.790853)"
+         sodipodi:linespacing="125%"
+         id="text5315"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;font-family:Sans"
+         xml:space="preserve"><textPath
+           id="textPath5319"
+           xlink:href="#path5127"><tspan
+   id="tspan5317"
+   style="font-size:20px">Authenticated</tspan></textPath></text>
+    </g>
+  </g>
+</svg>

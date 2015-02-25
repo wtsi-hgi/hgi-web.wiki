@@ -14,6 +14,8 @@ couple of weeks] which we're betting the farm on:
 * **[Express](http://expressjs.com/)** will be used as the ultimate HTTP
   framework.
 
+*TODO*
+<!--
 * [**Rendr**](http://rendrjs.github.io) will provide our isomorphic
   application backbone.
 
@@ -45,3 +47,4 @@ couple of weeks] which we're betting the farm on:
 ## Gulp
 
 ...
+-->
