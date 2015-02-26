@@ -2,7 +2,54 @@
 
 ## Token Provider
 
-*TODO*
+The token provider is an orthogonal service that generates security
+tokens, which are consumed by the service APIs for their authentication
+and authorisation needs. As such, there are a number of design
+constraints relevant to their generation:
+
+* Tokens need to serialise enough data to actually be useful. This must
+  be done consistently and securely.
+
+* Tokens will be delegated to service APIs via the HTTP authorisation
+  request header, using the `Bearer` method. (Thus, they must be
+  representable in printable ASCII.) For the sake of backwards
+  compatibility/graceful degradation, it would also be beneficial if the
+  token can be broken into a pair for HTTP basic authentication.
+
+* Tokens must have a limited lifetime. This too must, therefore, be
+  encoded into itself.
+
+* In the context of the web client, the token provider cannot run
+  upstream as it then becomes trivially accessible from its host (i.e.,
+  a massive security hole). It must run as a child process of the HTTP
+  server.
+
+The format of a basic authentication pair is the base64 encoding of the
+pair, interposed with a colon (i.e., `base64('username:password')`). We
+extend this model by prepending data fields:
+
+    data1:...:dataN:expiration:salt:password
+
+We can thus split out the `password` field for basic authentication.
+
+* The data fields can be arbitrary, but should be semantically
+  consistent. We will use the first field to contain a unique identifier
+  for the user (e.g., uid, e-mail, etc.)
+
+* The expiration field will contain the expiry time, in seconds, from
+  the Unix epoch.
+
+* The salt field will be a random string, to improve entropy conditions.
+
+* The password will be the HMAC of the other field data with a private
+  key, using a proven hashing algorithm (e.g., SHA1), and base64
+  encoded.
+
+The final token will thus be the base64 encoding of the above.
+
+This system has been implemented as a standalone codec for Node.js, with
+decoders for other environments: [Xiongxiong](https://github.com/wtsi-hgi/xiongxiong).
+The provider itself utilises this and is implemented to run under CGI.
 
 ## Application Security Model
 
