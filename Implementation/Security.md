@@ -43,7 +43,8 @@ We can thus split out the `password` field for basic authentication.
 
 * The password will be the HMAC of the other field data with a private
   key, using a proven hashing algorithm (e.g., SHA1), and base64
-  encoded.
+  encoded. This (message, signature) pair can thus secure the token from
+  deliberate modification or generation without access to said key.
 
 The final token will thus be the base64 encoding of the above.
 
