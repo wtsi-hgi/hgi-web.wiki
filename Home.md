@@ -9,6 +9,7 @@ services stack.
   * [HTTP and Me (How I Learned to HATEOAS and Love to REST)](https://speakerdeck.com/xophmeister/http-and-me)
 * Implementation
   * [Security](Security)
+  * [On RESTfulness](REST)
   * Frontend
     * [Technology Stack](TechStack)
     * [User Interface Design](UI)
