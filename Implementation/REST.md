@@ -135,7 +135,16 @@ adoption and interoperability between API deployments and clients.
 
 #### Linked Profiles
 
-[8]
+Linked profiles[8], via the HTTP `Link` response header, can be used to
+encode semantics out-of-band from the resource. The arbitrariness of
+what is linked -- presuming it is deferencable, which is not a
+requirement of the specification -- gives a huge gamut of augmentation
+that can be applied to any resource.
+
+However, at the same time, this places undue burden on developers to
+either support the consumption of a deferenced profile, as well as
+curating a repository of such profiles, or by hardcoding the semantics
+implied by such links.
 
 #### JSON-LD and Hydra
 
