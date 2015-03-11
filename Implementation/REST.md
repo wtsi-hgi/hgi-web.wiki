@@ -41,14 +41,15 @@ encoding the graph in the first place.
 
 JSON is popular because it is simple, very lightweight and can be easily
 consumed by JavaScript, which the majority of web API client logic is
-ultimately implemented in. However, JSON is ostensibly not a hypermedia
-format and, as such, a lot of the technical discussion around HATEOAS
-derives from this impedance mismatch.
+ultimately implemented in due to its incumbency in the browser space.
+However, JSON is ostensibly *not* a hypermedia format and, as such, a
+lot of the technical discussion around HATEOAS derives from this
+impedance mismatch.
 
 The standard resolution is to "hack" special hypermedia properties into
 JSON documents, but many solutions are either lacking or overly
 complicated. A less common, but increasingly popular solution -- used on
-its own, or in conjunction with the former -- is to use the HTTP link
+its own, or in conjunction with the former -- is to use the HTTP 'Link'
 response header to associate the resource (e.g., in plain JSON) with
 another (or several others) that describes its schema. This approach
 comes with the potential for very fine fidelity, but at the cost of
@@ -215,11 +216,23 @@ relation as the data key).
 
 #### Behaviour; Protocol Semantics
 
-OPTIONS
+A number of the above proposed solutions (likewise Collection+JSON[13],
+which takes this, amongst other things, to the extreme) encode both
+protocol semantics *and* some form of templating structure for the
+respective HTTP request body (if any). Similarly, other solutions are
+often criticised for not explicitly encoding any protocol semantics.
 
-? expose link: can make any request (i.e., using OPTIONS), or only those
-allowed by exposing resource. For an API, go with the former
-vs. templating
+Thus the question is: How much metadata should a node's resource expose
+for valid edges' protocol semantics? Given HTTP provides a mechanism to
+encode valid request methods on a resource via the `OPTIONS` method,
+which should return an `Allow` response header field and *can* include
+an arbitrary response body, it seems highly appropriate to use this to
+encode protocol semantics.
+
+Indeed, the `OPTIONS` response body can be thought of as contractual
+interface for any particular node. Thus, we not only get a clean
+separation of concerns, but also a degree of control on how nodes are
+interacted with. All for the cost of just one extra HTTP request.
 
 #### Application Semantics
 
@@ -227,8 +240,8 @@ A criticism of the quest for full RESTfulness is that a software agent
 could not navigate an API graph in a meaningful way without sufficient
 intelligence guiding it. Given that present technology cannot fulfil
 this requirement, one must defer to human intervention, which therefore
-makes the effort of constructing a suitably rich graph structure
-pointless from the outset.
+makes the effort of curating a suitably rich graph structure pointless
+from the outset.
 
 If the only purpose of a RESTful API is to facilitate fully automatic
 clients, then this is a valid concern. However, presenting nodes to
@@ -251,8 +264,8 @@ entry point, could be interpreted as follows:
 
 * A `GET` request can now be made on `/people/foo` to retrieve the state
   of the person `foo`; a `manager` link relation is found in `foo`'s
-  representation.  While not strictly necessary, a `HEAD` request can
-  also be made to `/people/bar` to ensure `bar` dereferences.
+  representation. (While not strictly necessary, a `HEAD` request can
+  also be made to `/people/bar` to ensure `bar` dereferences.)
 
 * An `OPTIONS` request is made on `/people/foo` to check that the
   `becomes` keyword -- which is interpreted as an idempotent update
@@ -269,14 +282,15 @@ of the API itself. (As link relations can be URLs, one could imagine a
 link relation repository, that could act as a client ontology per the
 above.)
 
-It should be noted that, presumably, a RESTful API exposes an underlying
-data model from some service and/or persistence layer. A priori, this
-can impose a tight coupling with consequential engineering restraints.
+It should also be noted that, presumably, a RESTful API exposes an
+underlying data model from some service and/or persistence layer. A
+priori, this can impose a tight coupling with consequential engineering
+restraints. Thus careful thought ought to be put into any API's design.
 
 #### Presentation and Documentation
 
 Of course, while self-describing data -- as far as machines are
-concerned -- is our aim, some (many) APIs still ought to be consumable
+concerned -- is our aim, some [many] APIs still ought to be consumable
 by human agents. This is where the `Link` HTTP response header field can
 be used with more efficacy.
 
@@ -309,14 +323,14 @@ important to human users, adoption.
 2. Fowler, M. (2010), based on Richardson, L. (2008) [Richardson
    Maturity Model](http://martinfowler.com/articles/richardsonMaturityModel.html)
 
-3. Nottingham, M. et al *[eds.]* (Retr. 2015) [Link
+3. Nottingham, M. et al *(eds.)* (Retr. 2015) [Link
    Relations](http://www.iana.org/assignments/link-relations/link-relations.xhtml);
    IANA Registry
 
 4. Nottingham, M. (2010) [RFC5988: Web Linking](http://tools.ietf.org/rfc/rfc5988.txt);
    IETF RFC
 
-5. DeRose, S. et al *[eds.]* (2001) [XML Linking Language (XLink)
+5. DeRose, S. et al *(eds.)* (2001) [XML Linking Language (XLink)
    Version 1.0](http://www.w3.org/TR/xlink/); W3C Recommendation
 
 6. Kelly, M. (2013) [HAL - Hypertext Application
@@ -338,4 +352,7 @@ important to human users, adoption.
 11. Lathaler, M. (2013) [Hydra: Hypermedia-Driven Web
    APIs](http://www.markus-lanthaler.com/hydra/)
 
-12. Klabnik, S. et al *[eds.]* (2013) [JSON API](http://jsonapi.org/)
+12. Klabnik, S. et al *(eds.)* (2013) [JSON API](http://jsonapi.org/)
+
+13. Amundsen, M. (2013) [Collection+JSON - Hypermedia
+   Type](http://amundsen.com/media-types/collection/)
