@@ -146,16 +146,20 @@ either support the consumption of a deferenced profile, as well as
 curating a repository of such profiles, or by hardcoding the semantics
 implied by such links.
 
+Some attempts to standardise profile resources have been, or are being
+made (e.g., ALPS[9]). However, they have yet to fully crystallise and,
+again, don't fully resolve or even address the mechanism's shortcomings.
+
 #### JSON-LD and Hydra
 
-JSON-LD[9] can be seen as a type annotation system on top of standard
+JSON-LD[10] can be seen as a type annotation system on top of standard
 JSON. This has the benefit that JSON-LD data can simply be inserted into
 existing APIs that serve plain JSON to augment it with both application
 semantics and linking, under a particular context.
 
 The standard notion of link relations is somewhat indirect, by virtue of
 JSON-LD's identifier annotation implying the relation. Nonetheless, this
-is present. Moreover, Hydra[10] can be used in conjunction with JSON-LD
+is present. Moreover, Hydra[11] can be used in conjunction with JSON-LD
 to define additional vocabulary to facilitate protocol semantics and
 request templates.
 
@@ -165,21 +169,132 @@ adoption, while maintaining separation of concerns; however, the
 resulting circumlocution of data and schema complicates what is a fairly
 straightforward concept.
 
-#### JSON API
+(JSON API[12] is very similar to JSON-LD, with Hydra, but seems more
+restrictive in its design.)
 
-[11]
+### Discussion
 
-### Chosen Solution XXX
+One option would be to draw a line in the sand and just pick a
+hypermedia type that fulfils as many design requirements as possible,
+accepting any deficiencies as a compromise. This is certainly the most
+pragmatic approach, in an engineering sense -- plus, preferably, we want
+to avoid media-type proliferation -- but in this author's opinion, the
+proposed solutions (mentioned above, or otherwise) are lacking. That
+said, the ideas they suggest are certainly worthwhile and can be built
+upon: Particularly, those of HAL and JSON-LD.
 
-Draw a line in the sand without media-type proliferation
+Let us take stock of the mechanisms we have available to us, the design
+constraints that have been imposed and the system we are trying to
+model.
+
+#### State
+
+The ultimate aim of a hypermedia type is to model a connected graph of
+information. Each node in the graph contains state, which much be
+encapsulated, and has edges to other nodes (links). Without loss of
+generality, the edges can be thought of as directed; if there's a
+bidirectional relationship between any two nodes, the edge can simply be
+expressed in each of them. Cycles are certainly permitted in the graph;
+including automorphisms (links to self), which are useful when resources
+are taken outside the context of HTTP (e.g., stored on disk).
+
+Nodes are uniquely addressable (i.e., referenced) by URL and are the
+only mechanism for encoding the state of the graph; i.e., there is no
+facility for storing edge data, so they must be encapsulated into the
+nodes themselves.
+
+In the above proposals, edges are stored apropos of nothing; i.e., edges
+are associated with nodes and no finer. This is contra to how edges work
+in HTML, where they can both be associated with the resource (in the
+`head` element and `Link` response header) and also inline, specific to
+arbitrary data within the node (via anchors). For the purpose of
+specifying API state, the fidelity of HTML anchors is probably
+excessive; if any relationship between specific data and edges needs to
+be specified, that can be done by other means (e.g., using the same link
+relation as the data key).
+
+#### Behaviour; Protocol Semantics
 
 OPTIONS
 
-Links apropos of nothing (i.e., just of resource, rather than specific
-property)
-
 ? expose link: can make any request (i.e., using OPTIONS), or only those
 allowed by exposing resource. For an API, go with the former
+vs. templating
+
+#### Application Semantics
+
+A criticism of the quest for full RESTfulness is that a software agent
+could not navigate an API graph in a meaningful way without sufficient
+intelligence guiding it. Given that present technology cannot fulfil
+this requirement, one must defer to human intervention, which therefore
+makes the effort of constructing a suitably rich graph structure
+pointless from the outset.
+
+If the only purpose of a RESTful API is to facilitate fully automatic
+clients, then this is a valid concern. However, presenting nodes to
+human agents *with* the full gamut of potential interactions and
+relations, abstracting away semantics from presentation, is clearly of
+utility. Moreover, given a client with a sufficiently rich ontology, it
+wouldn't be impossible for it to judiciously explore a given graph with
+the intention of fulfilling a specific purpose.
+
+For example, imagine a DSL that maps over a directory service ontology.
+A statement such as `manager of foo becomes bar`, applied against an API
+entry point, could be interpreted as follows:
+
+* The `manager` keyword is identified in the ontology as having the
+  type of `people`, so the client knows we're dealing with HR data.
+
+* A `GET` request to the entry point is made and its response is
+  analysed to look for a link with a `people` (or synonymous) relation:
+  say, `/people`.
+
+* A `GET` request can now be made on `/people/foo` to retrieve the state
+  of the person `foo`; a `manager` link relation is found in `foo`'s
+  representation.  While not strictly necessary, a `HEAD` request can
+  also be made to `/people/bar` to ensure `bar` dereferences.
+
+* An `OPTIONS` request is made on `/people/foo` to check that the
+  `becomes` keyword -- which is interpreted as an idempotent update
+  (i.e., `PUT`) -- can be satisfied and how the request should be
+  formatted.
+
+* The `PUT` request is constructed and submitted to `/people/foo`. The
+  client waits for a 2xx status code (e.g., `204 No Content`), or
+  otherwise, which is reports back to the user.
+
+The point is, of course, that link relations are key to encoding
+application semantics. *How* they are interpreted is outside the scope
+of the API itself. (As link relations can be URLs, one could imagine a
+link relation repository, that could act as a client ontology per the
+above.)
+
+It should be noted that, presumably, a RESTful API exposes an underlying
+data model from some service and/or persistence layer. A priori, this
+can impose a tight coupling with consequential engineering restraints.
+
+#### Presentation and Documentation
+
+Of course, while self-describing data -- as far as machines are
+concerned -- is our aim, some (many) APIs still ought to be consumable
+by human agents. This is where the `Link` HTTP response header field can
+be used with more efficacy.
+
+Specifically, human readable documentation for each node, its links and
+behaviours could be generated and linked. This will enable humans to
+more efficiently process and navigate the API, without having to
+manually parse raw JSON.
+
+In addition to this, presentation templates can be associated with a
+node such that its state can be rendered in a more palatable way, rather
+than deferring to the semantics of the data's type. While this is
+clearly a cosmetic consideration, which adds burden on development and
+maintenance, it would facilitate customisability and, as UX is *very*
+important to human users, adoption.
+
+### Our Solution
+
+*TODO*
 
 ## Tooling
 
@@ -213,10 +328,14 @@ allowed by exposing resource. For an API, go with the former
 8. Wilde, E. (2013) [RFC6906: The 'profile' Link Relation
    Type](http://tools.ietf.org/rfc/rfc6906.txt); IETF RFC
 
-9. Sporny, M. et al (2014) [JSON-LD 1.0](http://www.w3.org/TR/json-ld/);
+9. Amundsen, M. et al (2015) [Application-Level Profile Semantics
+   (ALPS)](https://tools.ietf.org/id/draft-amundsen-richardson-foster-alps.txt);
+   IETF Internet-Draft
+
+10. Sporny, M. et al (2014) [JSON-LD 1.0](http://www.w3.org/TR/json-ld/);
    W3C Recommendation
 
-10. Lathaler, M. (2013) [Hydra: Hypermedia-Driven Web
+11. Lathaler, M. (2013) [Hydra: Hypermedia-Driven Web
    APIs](http://www.markus-lanthaler.com/hydra/)
 
-11. Klabnik, S. et al *[eds.]* (Retr. 2015) [JSON API](http://jsonapi.org/)
+12. Klabnik, S. et al *[eds.]* (2013) [JSON API](http://jsonapi.org/)
