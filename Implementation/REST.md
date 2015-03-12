@@ -33,7 +33,8 @@ that standards don't materialise from the ether. Furthermore, good
 developers are wont to hack! This, too, therefore is not the root cause.
 
 It is this author's belief that the hesitance towards true RESTfulness
-is thus not one borne from a lack of understanding. It is the practical
+is thus not one borne from a lack of understanding (although
+misinformation has its part to play). It is mostly the practical
 problems associated with tooling and, importantly, mechanisms for
 encoding the graph in the first place.
 
@@ -109,10 +110,10 @@ of support.
 HAL[6] is a hypermedia type that extends JSON and XML with a handful of
 special properties to facilitate linking and link relations.
 
-Specifically, each resource (state) comes with a set of links -- apropos
-of nothing -- indexed by their relation, and optional embedded state
-(following the same pattern). This affords an arbitrarily nested
-structure of state with associated links.
+Specifically, each resource (state) comes with a set of links indexed by
+their relation, and optional embedded state (following the same
+pattern). This affords an arbitrarily nested structure of state with
+associated links.
 
 While minimalistic, HAL lacks any mechanism for specifying protocol
 semantics on links, deferring instead to human readable documentation.
@@ -171,7 +172,7 @@ resulting circumlocution of data and schema complicates what is a fairly
 straightforward concept.
 
 (JSON API[12] is very similar to JSON-LD, with Hydra, but seems more
-restrictive in its design.)
+restrictive an opinionated in its design.)
 
 ### Discussion
 
@@ -182,7 +183,7 @@ pragmatic approach, in an engineering sense -- plus, preferably, we want
 to avoid media-type proliferation -- but in this author's opinion, the
 proposed solutions (mentioned above, or otherwise) are lacking. That
 said, the ideas they suggest are certainly worthwhile and can be built
-upon: Particularly, those of HAL and JSON-LD.
+upon; particularly, those of HAL and JSON-LD.
 
 Let us take stock of the mechanisms we have available to us, the design
 constraints that have been imposed and the system we are trying to
@@ -191,28 +192,27 @@ model.
 #### State
 
 The ultimate aim of a hypermedia type is to model a connected graph of
-information. Each node in the graph contains state, which much be
-encapsulated, and has edges to other nodes (links). Without loss of
+information. Each vertex in the graph contains state, which much be
+encapsulated, and has edges to other vertices (links). Without loss of
 generality, the edges can be thought of as directed; if there's a
-bidirectional relationship between any two nodes, the edge can simply be
-expressed in each of them. Cycles are certainly permitted in the graph;
-including automorphisms (links to self), which are useful when resources
+bidirectional relationship between any two vertices, the edge can simply
+be expressed in each of them. Cycles are certainly permitted in the
+graph; including loops (links to self), which are useful when resources
 are taken outside the context of HTTP (e.g., stored on disk).
 
-Nodes are uniquely addressable (i.e., referenced) by URL and are the
+Vertices are uniquely addressable (i.e., referenced) by URL and are the
 only mechanism for encoding the state of the graph; i.e., there is no
 facility for storing edge data, so they must be encapsulated into the
-nodes themselves.
+vertices themselves.
 
 In the above proposals, edges are stored apropos of nothing; i.e., edges
-are associated with nodes and no finer. This is contra to how edges work
-in HTML, where they can both be associated with the resource (in the
-`head` element and `Link` response header) and also inline, specific to
-arbitrary data within the node (via anchors). For the purpose of
-specifying API state, the fidelity of HTML anchors is probably
-excessive; if any relationship between specific data and edges needs to
-be specified, that can be done by other means (e.g., using the same link
-relation as the data key).
+are associated with vertices and no finer. This is contra to how edges
+work in HTML resources, where they can both be associated with the
+resource (in the `head` element and `Link` response header) and also
+inline, specific to arbitrary data within the vertices (via anchors).
+For the purpose of API state, links specific to the resource are clearly
+necessary (i.e., the vertex edges); anything at a finer granularity
+would be a "nice to have", providing it doesn't introduce complexity.
 
 #### Behaviour; Protocol Semantics
 
@@ -222,17 +222,17 @@ protocol semantics *and* some form of templating structure for the
 respective HTTP request body (if any). Similarly, other solutions are
 often criticised for not explicitly encoding any protocol semantics.
 
-Thus the question is: How much metadata should a node's resource expose
-for valid edges' protocol semantics? Given HTTP provides a mechanism to
-encode valid request methods on a resource via the `OPTIONS` method,
-which should return an `Allow` response header field and *can* include
-an arbitrary response body, it seems highly appropriate to use this to
-encode protocol semantics.
+Thus the question is: How much metadata should a vertex's resource
+expose for valid edges' protocol semantics? Given HTTP provides a
+mechanism to encode valid request methods on a resource via the
+`OPTIONS` method, which should return an `Allow` response header field
+and *can* include an arbitrary response body, it seems highly
+appropriate to use this to encode protocol semantics per vertex.
 
 Indeed, the `OPTIONS` response body can be thought of as contractual
-interface for any particular node. Thus, we not only get a clean
-separation of concerns, but also a degree of control on how nodes are
-interacted with. All for the cost of just one extra HTTP request.
+interface for any particular vertex. Thus, we not only get a clean
+separation of concerns, but also a degree of type safety on how vertices
+are interacted with. All for the cost of just one extra HTTP request!
 
 #### Application Semantics
 
@@ -244,7 +244,7 @@ makes the effort of curating a suitably rich graph structure pointless
 from the outset.
 
 If the only purpose of a RESTful API is to facilitate fully automatic
-clients, then this is a valid concern. However, presenting nodes to
+clients, then this is a valid concern. However, presenting vertices to
 human agents *with* the full gamut of potential interactions and
 relations, abstracting away semantics from presentation, is clearly of
 utility. Moreover, given a client with a sufficiently rich ontology, it
@@ -274,7 +274,7 @@ entry point, could be interpreted as follows:
 
 * The `PUT` request is constructed and submitted to `/people/foo`. The
   client waits for a 2xx status code (e.g., `204 No Content`), or
-  otherwise, which is reports back to the user.
+  otherwise, which is reported back to the user.
 
 The point is, of course, that link relations are key to encoding
 application semantics. *How* they are interpreted is outside the scope
@@ -294,21 +294,179 @@ concerned -- is our aim, some [many] APIs still ought to be consumable
 by human agents. This is where the `Link` HTTP response header field can
 be used with more efficacy.
 
-Specifically, human readable documentation for each node, its links and
-behaviours could be generated and linked. This will enable humans to
+Specifically, human readable documentation for each vertex, its links
+and behaviours could be generated and linked. This will enable humans to
 more efficiently process and navigate the API, without having to
 manually parse raw JSON.
 
 In addition to this, presentation templates can be associated with a
-node such that its state can be rendered in a more palatable way, rather
-than deferring to the semantics of the data's type. While this is
+vertex such that its state can be rendered in a more palatable way,
+rather than deferring to the semantics of the data's type. While this is
 clearly a cosmetic consideration, which adds burden on development and
 maintenance, it would facilitate customisability and, as UX is *very*
 important to human users, adoption.
 
-### Our Solution
+### Synthesis
 
-*TODO*
+#### Hypermedia Type
+
+Resources typically represent single items or a collection thereof.
+Clearly a single item can be represented as a collection of one, so for
+the sake of homogeneity, all state will be encoded as part of a
+collection. This opens a question, hinted at earlier: Should state
+specific edges be encoded with respect to the resource, or remain local
+to its respective state?
+
+That is, using a pseudo formal grammar:
+
+    ALL LINKS, (STATE, STATE, ...)
+
+...versus (noting that state may not have any associated links):
+
+    GLOBAL LINKS, ((LOCAL LINKS, STATE), ...)
+    
+The latter model prevents any pollution of the resource links, which
+would result in clashes or ambiguity if collected together per the first
+model. Similarly, it keeps state specific links physically close to the
+state which it's relevant to, which improves comprehension. Moreover,
+the former model exhibits a somewhat recursive structure, which adds a
+dimension of expressiveness.
+
+We can thus encode this into ABNF[14], where repetitions are
+conventionally interposed by commas:
+
+    vertex = "{"
+               *1(DQUOTE "links" DQUOTE ":" links ",")
+               DQUOTE "state" DQUOTE ":" ( state / "[" 1*(vertex) "]")
+             "}"
+
+    links  = "{" 1*(relation ":" url) "}"
+
+    state  = JSON
+
+Details are omitted for the sake of brevity and understanding. However,
+we note the following:
+
+* By allowing the alternation between state and an array of subvertices,
+  we actually negate the need for a "collection of one". (Note there is
+  no compunction for subvertices to match their top-level
+  representation.)
+
+* Edges are encoded as a JSON object of key-value pairs, where the key
+  represents the link relation and the value the URL.
+
+* The above grammar specifies the hash of links to be optional at all
+  levels. However, in practice, the vertex-level links *must* be present
+  and *must* have a `self` relation. State-level links are optional and
+  don't require a `self` relation, but this is advisable.
+
+* State can be arbitrary JSON, but in practice will probably be a hash
+  of key-value pairs.
+
+For the time being, this media type has not been given an
+identification, nor been registered with the IANA.
+
+##### Examples
+
+Minimal:
+  
+    {
+      "links": {
+        "self": "/"
+      },
+      "state": null
+    }
+
+Simple state:
+
+    {
+      "links": {
+        "self":    "/people/foo",
+        "manager": "/people/bar",
+      },
+      "state": {
+        "name": "Joe Bloggs",
+        "mail": "j.bloggs@example.com"
+      }
+    }
+
+Collection:
+
+    {
+      "links": {
+        "self": "/people"
+      },
+      "state": [
+        {
+          "links": {
+            "self": "/people/foo"
+          },
+          "state": {
+            "name": "Joe Bloggs"
+          },
+        },
+        {
+          "links": {
+            "self": "/people/bar"
+          },
+          "state": {
+            "name": "President Business"
+          }
+        }
+      ]
+    }
+
+Recursive state:
+
+    {
+      "links": {
+        "self": "/orders"
+      },
+      "state": [
+        {
+          "links": {
+            "self": "/orders/1234"
+          },
+          "state": [
+            {
+              "links": {
+                "self": "/products/foo"
+              },
+              "state": {
+                "product": "Foo 3000",
+                "cost":    100
+              }
+            },
+            {
+              "links": {
+                "self": "/products/bar"
+              },
+              "state": {
+                "product": "Pro Bar",
+                "cost":    25
+              }
+            },
+            {
+              "links": {
+                "self": "/products/quux"
+              },
+              "state": {
+                "product": "Super Quux",
+                "cost":    4999
+              }
+            }
+          ]
+        }
+      ]
+    }
+
+#### Protocol Semantics
+
+...OPTIONS
+
+#### Human Interface
+
+http links to docs and view hints
 
 ## Tooling
 
@@ -327,7 +485,7 @@ important to human users, adoption.
    Relations](http://www.iana.org/assignments/link-relations/link-relations.xhtml);
    IANA Registry
 
-4. Nottingham, M. (2010) [RFC5988: Web Linking](http://tools.ietf.org/rfc/rfc5988.txt);
+4. Nottingham, M. (2010) [RFC5988 - Web Linking](http://tools.ietf.org/rfc/rfc5988.txt);
    IETF RFC
 
 5. DeRose, S. et al *(eds.)* (2001) [XML Linking Language (XLink)
@@ -339,7 +497,7 @@ important to human users, adoption.
 7. Wiber, K. (2014) [Siren: A Hypermedia Specification for Representing
    Entities](https://github.com/kevinswiber/siren)
 
-8. Wilde, E. (2013) [RFC6906: The 'profile' Link Relation
+8. Wilde, E. (2013) [RFC6906 - The 'profile' Link Relation
    Type](http://tools.ietf.org/rfc/rfc6906.txt); IETF RFC
 
 9. Amundsen, M. et al (2015) [Application-Level Profile Semantics
@@ -356,3 +514,7 @@ important to human users, adoption.
 
 13. Amundsen, M. (2013) [Collection+JSON - Hypermedia
    Type](http://amundsen.com/media-types/collection/)
+
+14. Crocker, D. *(ed)* et al (2008) [RFC5234 - Augmented BNF for Syntax
+   Specifications: ABNF](http://tools.ietf.org/rfc/rfc5234.txt); IETF
+   RFC
