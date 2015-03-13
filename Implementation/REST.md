@@ -57,7 +57,7 @@ comes with the potential for very fine fidelity, but at the cost of
 maintenance and, presuming links are to be dereferenced, extraneous HTTP
 requests (or caching).
 
-We can use the experiences of these attempts to prioritise constraints
+The experience from these attempts can be used to prioritise constraints
 on an appropriate mechanism that is either already available or needs to
 be developed:
 
@@ -75,7 +75,7 @@ be developed:
 * Human readable (the above are all to be considered machine readable) 
   documentation can be associated with resources.
 
-* HTTP requests should be kept to a minimum (i.e., dereferencing URLs on
+* HTTP requests should be kept to a minimum (i.e., dereferencing IRIs on
   an, at most, needs be basis).
 
 ### A Note on (X)HTML and XML
@@ -179,15 +179,15 @@ restrictive an opinionated in its design.)
 One option would be to draw a line in the sand and just pick a
 hypermedia type that fulfils as many design requirements as possible,
 accepting any deficiencies as a compromise. This is certainly the most
-pragmatic approach, in an engineering sense -- plus, preferably, we want
-to avoid media-type proliferation -- but in this author's opinion, the
-proposed solutions (mentioned above, or otherwise) are lacking. That
-said, the ideas they suggest are certainly worthwhile and can be built
-upon; particularly, those of HAL and JSON-LD.
+pragmatic approach, in an engineering sense -- plus, preferably, one
+would want to avoid media-type proliferation -- but in this author's
+opinion, the proposed solutions (mentioned above, or otherwise) are
+lacking. That said, the ideas they suggest are certainly worthwhile and
+can be built upon; particularly, those of HAL and JSON-LD.
 
-Let us take stock of the mechanisms we have available to us, the design
-constraints that have been imposed and the system we are trying to
-model.
+Let us take stock of the mechanisms that are available, the design
+constraints that have been imposed and the system that needs to be
+modelled.
 
 #### State
 
@@ -200,7 +200,7 @@ be expressed in each of them. Cycles are certainly permitted in the
 graph; including loops (links to self), which are useful when resources
 are taken outside the context of HTTP (e.g., stored on disk).
 
-Vertices are uniquely addressable (i.e., referenced) by URL and are the
+Vertices are uniquely addressable (i.e., referenced) by IRI and are the
 only mechanism for encoding the state of the graph; i.e., there is no
 facility for storing edge data, so they must be encapsulated into the
 vertices themselves.
@@ -230,9 +230,10 @@ and *can* include an arbitrary response body, it seems highly
 appropriate to use this to encode protocol semantics per vertex.
 
 Indeed, the `OPTIONS` response body can be thought of as contractual
-interface for any particular vertex. Thus, we not only get a clean
-separation of concerns, but also a degree of type safety on how vertices
-are interacted with. All for the cost of just one extra HTTP request!
+interface for any particular vertex. Thus, not only does this beget a
+clean separation of concerns, but also a degree of type safety on how
+vertices are interacted with. All for the cost of just one extra HTTP
+request!
 
 #### Application Semantics
 
@@ -256,7 +257,7 @@ A statement such as `manager of foo becomes bar`, applied against an API
 entry point, could be interpreted as follows:
 
 * The `manager` keyword is identified in the ontology as having the
-  type of `people`, so the client knows we're dealing with HR data.
+  type of `people`, so the client knows it's dealing with HR data.
 
 * A `GET` request to the entry point is made and its response is
   analysed to look for a link with a `people` (or synonymous) relation:
@@ -278,7 +279,7 @@ entry point, could be interpreted as follows:
 
 The point is, of course, that link relations are key to encoding
 application semantics. *How* they are interpreted is outside the scope
-of the API itself. (As link relations can be URLs, one could imagine a
+of the API itself. (As link relations can be IRIs, one could imagine a
 link relation repository, that could act as a client ontology per the
 above.)
 
@@ -290,7 +291,7 @@ restraints. Thus careful thought ought to be put into any API's design.
 #### Presentation and Documentation
 
 Of course, while self-describing data -- as far as machines are
-concerned -- is our aim, some [many] APIs still ought to be consumable
+concerned -- is our aim, some [many?] APIs still ought to be consumable
 by human agents. This is where the `Link` HTTP response header field can
 be used with more efficacy.
 
@@ -332,141 +333,259 @@ state which it's relevant to, which improves comprehension. Moreover,
 the former model exhibits a somewhat recursive structure, which adds a
 dimension of expressiveness.
 
-We can thus encode this into ABNF[14], where repetitions are
-conventionally interposed by commas:
+This can thus be encoded into ABNF[14]:
 
-    vertex = "{"
-               *1(DQUOTE "links" DQUOTE ":" links ",")
-               DQUOTE "state" DQUOTE ":" ( state / "[" 1*(vertex) "]")
-             "}"
+    vertex     = "{" links *1( "," state ) "}"
 
-    links  = "{" 1*(relation ":" url) "}"
+    links      = DQUOTE link-key DQUOTE ":" link-hash
 
-    state  = JSON
+    link-key   = "links"
 
-Details are omitted for the sake of brevity and understanding. However,
-we note the following:
+    link-hash  = "{" self-link 0*( "," rel-link ) "}"
 
-* By allowing the alternation between state and an array of subvertices,
-  we actually negate the need for a "collection of one". (Note there is
-  no compunction for subvertices to match their top-level
-  representation.)
+    self-link  = DQUOTE "self" DQUOTE ":" DQUOTE IRI DQUOTE
+
+    rel-link   = DQUOTE relation DQUOTE ":" DQUOTE IRI DQUOTE
+
+    state      = DQUOTE state-key DQUOTE ":"
+                 ( state-hash / "[" *1( vertex 0*( "," vertex ) ) "]" )
+
+    state-key  = "state"
+
+    state-hash = "{" kv-pair 0*( "," kv-pair ) "}"
+
+    kv-pair    = DQUOTE key DQUOTE ":" JSON
+
+For the sake of brevity, the following rules should be understood as
+meaning:
+
+* `IRI` is as internationalised resource identifier[15];
+
+* `relation` is the link relation type, per RFC5988;
+
+* `key` is a valid JSON[16] object key;
+
+* `JSON` is any valid JSON.
+
+Furthermore, the following is to be noted:
+
+* By allowing the alternation between state and a (potentially empty)
+  array of subvertices, the initial design need for a "collection of
+  one" is negated. (Note that it is implied that subvertices should
+  mirror their top-level representation, but there is no compunction for
+  completeness. For example, a collection could -- and probably should
+  -- contain summarised representations.)
 
 * Edges are encoded as a JSON object of key-value pairs, where the key
-  represents the link relation and the value the URL.
+  represents the link relation and the value the IRI. All vertices, at
+  either the top or sub-levels, must have at least a `self` relation.
 
-* The above grammar specifies the hash of links to be optional at all
-  levels. However, in practice, the vertex-level links *must* be present
-  and *must* have a `self` relation. State-level links are optional and
-  don't require a `self` relation, but this is advisable.
+* State is optional, but otherwise should be an array (as discussed) or
+  a hash of at least one key-value pair. (An empty JSON object is not
+  valid state, but in this case the state can simply be omitted
+  entirely. An empty array *is* valid state, representing an empty
+  collection.)
 
-* State can be arbitrary JSON, but in practice will probably be a hash
-  of key-value pairs.
+* One could argue that the top/sub-level state distinction made here is
+  similar to that of HAL, which was suggested as being unbalanced.
+  However, in this model, the distinction has semantic value insofar as
+  it necessarily and sufficiently demarcates a collection, where the
+  top-level *is* more relevant than its children.
 
-For the time being, this media type has not been given an
-identification, nor been registered with the IANA.
+* This model has been designed specifically as a JSON serialisation. In
+  principle, there's little stopping an XML equivalent save the lack of
+  motivation for doing so, as discussed.
 
 ##### Examples
 
 Minimal:
   
-    {
-      "links": {
-        "self": "/"
-      },
-      "state": null
-    }
+```json
+{
+  "links": {
+    "self": "/"
+  }
+}
+```
 
 Simple state:
 
-    {
-      "links": {
-        "self":    "/people/foo",
-        "manager": "/people/bar",
-      },
-      "state": {
-        "name": "Joe Bloggs",
-        "mail": "j.bloggs@example.com"
-      }
-    }
+```json
+{
+  "links": {
+    "self":    "/people/foo",
+    "manager": "/people/bar",
+  },
+  "state": {
+    "name": "Joe Bloggs",
+    "mail": "j.bloggs@example.com"
+  }
+}
+```
 
 Collection:
 
+```json
+{
+  "links": {
+    "self": "/people"
+  },
+  "state": [
     {
       "links": {
-        "self": "/people"
+        "self": "/people/foo"
+      },
+      "state": {
+        "name": "Joe Bloggs"
+      },
+    },
+    {
+      "links": {
+        "self": "/people/bar"
+      },
+      "state": {
+        "name": "President Business"
+      }
+    }
+  ]
+}
+```
+
+Recursive state:
+
+```json
+{
+  "links": {
+    "self": "/orders"
+  },
+  "state": [
+    {
+      "links": {
+        "self": "/orders/1234"
       },
       "state": [
         {
           "links": {
-            "self": "/people/foo"
+            "self": "/products/foo"
           },
           "state": {
-            "name": "Joe Bloggs"
-          },
+            "product": "Foo 3000",
+            "cost":    100
+          }
         },
         {
           "links": {
-            "self": "/people/bar"
+            "self": "/products/bar"
           },
           "state": {
-            "name": "President Business"
+            "product": "Pro Bar",
+            "cost":    25
+          }
+        },
+        {
+          "links": {
+            "self": "/products/quux"
+          },
+          "state": {
+            "product": "Super Quux",
+            "cost":    4999
           }
         }
       ]
     }
-
-Recursive state:
-
-    {
-      "links": {
-        "self": "/orders"
-      },
-      "state": [
-        {
-          "links": {
-            "self": "/orders/1234"
-          },
-          "state": [
-            {
-              "links": {
-                "self": "/products/foo"
-              },
-              "state": {
-                "product": "Foo 3000",
-                "cost":    100
-              }
-            },
-            {
-              "links": {
-                "self": "/products/bar"
-              },
-              "state": {
-                "product": "Pro Bar",
-                "cost":    25
-              }
-            },
-            {
-              "links": {
-                "self": "/products/quux"
-              },
-              "state": {
-                "product": "Super Quux",
-                "cost":    4999
-              }
-            }
-          ]
-        }
-      ]
-    }
+  ]
+}
+```
 
 #### Protocol Semantics
 
-...OPTIONS
+As mentioned, the response from an `OPTIONS` request can do more than
+supply an `Allow` header. The specification[17,18] allows for an
+arbitrary response body, provided the appropriate fields associated with
+a non-trivial body are present. This mechanism can be used to convey a
+contractual interface for any given resource. 
+
+HTTP methods can be seen as functions against resources that map
+requests to responses:
+
+    Method[Resource] : Request -> Response
+
+Clearly the parameters that each method expects need to be encoded. Some
+methods don't expect or accept a request body (`GET`, `HEAD`, `OPTIONS`
+and `DELETE`), thus there is no need to encode them explicitly, provided
+they exist in the `Allow` header. The semantics (potency) of each method
+are well defined, so there is no need to enumerate this. Likewise for
+the semantics of HTTP response status codes, with respect to encoding
+possible return values.
+
+*TODO*
+
+<!--
+
+For the methods that require a non-trivial request body, WE limit these
+to only manipulating state. Managing edges can be achieved using the
+proposed[19] `LINK` and `UNLINK` methods. For a collection or recursive
+vertex, it is presumed that subvertices are dereferencable and thus can
+have their edges managed directly using the same methods.
+
+state/links
+
+data is always the same?
+query string?
+
+      nulli~  idem~
+PUT    No      Yes    - create/update resource
+POST   No      No     - create new subresource
+
+state: [
+  {
+    "key": "Key name",
+    "type": "text|number|bool",
+    "default": [value | null],
+    "link": bool -> derives link??
+]
+
+-->
 
 #### Human Interface
 
+*TODO*
+
+<!--
 http links to docs and view hints
+-->
+
+#### Identification and Registration
+
+For marketing's sake, this system will be designated as **hypr**. The
+media-type representing resource state and links will be known as
+**hyprState** (shortened as 'hyprs', rhyming with 'Cyprus') and that
+representing resource `OPTIONS` as **hyprAction** (shortened as
+'hypra').
+
+For the time being, these media-types have not been registered with the
+IANA.
+
+#### Versus Collection+JSON
+
+One could argue that this system is very similar to Collection+JSON,
+with its templating and querying functionality broken out into a
+separate representation, accessed via the `OPTIONS` method. To a degree,
+this is true, however there are objective improvements:
+
+* Explicit separation of concerns, at the expense of an HTTP request,
+  does a better job of encapsulating semantics and facilitates
+  maintenance.
+
+* Collection+JSON's templating mimics the semantics provided by HTML's
+  `form` elements, whereas hypr's contractual interface offers much
+  finer control over type safety.
+
+* hypr's syntax is plainly more straightforward than Collection+JSON,
+  while not skimping on expressiveness, which should encourage adoption.
+
+That said, Collection+JSON ought to be acknowledged for paving the way
+towards better thought-out and justified formats for truly RESTful APIs.
 
 ## Tooling
 
@@ -515,6 +634,23 @@ http links to docs and view hints
 13. Amundsen, M. (2013) [Collection+JSON - Hypermedia
    Type](http://amundsen.com/media-types/collection/)
 
-14. Crocker, D. *(ed)* et al (2008) [RFC5234 - Augmented BNF for Syntax
+14. Crocker, D. *(ed.)* et al (2008) [RFC5234 - Augmented BNF for Syntax
    Specifications: ABNF](http://tools.ietf.org/rfc/rfc5234.txt); IETF
    RFC
+
+15. Duerst, M. et al (2005) [RFC3987 - Internationalized Resource
+   Identifiers (IRIs)](http://www.ietf.org/rfc/rfc3987.txt); IETF RFC
+
+16. Bray, T. *(ed.)* (2014) [RFC7159 - The JavaScript Object Notation
+   (JSON) Data Interchange Format](www.ietf.org/rfc/rfc7159.txt); IETF
+   RFC
+
+17. Fielding, R. et al (1999) [RFC2616 - Hypertext Transfer Protocol --
+   HTTP/1.1](http://tools.ietf.org/rfc/rfc2616.txt); IETF RFC
+
+18. Fielding, R. et al *(eds.)* (2014) [RFC7231 - Hypertext Transfer
+   Protocol (HTTP/1.1): Semantics and Content](http://tools.ietf.org/rfc/rfc7231.txt);
+   IETF RFC
+
+19. Snell, J. (2014) [Internet-Draft - HTTP Link and Unlink
+   Methods](http://www.ietf.org/id/draft-snell-link-method.txt)
