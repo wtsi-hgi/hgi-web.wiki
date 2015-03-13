@@ -344,9 +344,12 @@ This can thus be encoded into ABNF[14]:
 
     link-hash  = "{" self-link 0*( "," rel-link ) "}"
 
-    self-link  = DQUOTE "self" DQUOTE ":" DQUOTE IRI DQUOTE
+    self-link  = DQUOTE "self" DQUOTE ":" json-iri
 
-    rel-link   = DQUOTE relation DQUOTE ":" DQUOTE IRI DQUOTE
+    rel-link   = DQUOTE relation DQUOTE ":"
+                 ( json-iri / "[" json-iri 0*( "," json-iri ) "]" )
+
+    json-iri   = DQUOTE IRI QUOTE
 
     state      = DQUOTE state-key DQUOTE ":"
                  ( state-hash / "[" *1( vertex 0*( "," vertex ) ) "]" )
@@ -360,11 +363,14 @@ This can thus be encoded into ABNF[14]:
 For the sake of brevity, the following rules should be understood as
 meaning:
 
-* `IRI` is an internationalised resource identifier[15];
+* `json-iri` is the JSON[16] serialisation of `IRI`, an
+  internationalised resource identifier[15];
 
-* `relation` is the link relation type, per RFC5988;
+* `relation` is the link relation type, per RFC5988, and can be
+  associated with a single IRI or a non-empty array of IRIs;
 
-* `key` is a valid JSON[16] object key;
+* `key` is a valid JSON object key, noting that `self` is taken and
+  `view` and `docs` are reserved words (see later);
 
 * `JSON` is any valid JSON.
 
@@ -378,8 +384,13 @@ Furthermore, the following is to be noted:
   -- contain summarised representations.)
 
 * Edges are encoded as a JSON object of key-value pairs, where the key
-  represents the link relation and the value the IRI. All vertices, at
-  either the top or sub-levels, must have at least a `self` relation.
+  represents the link relation and the value(s) the IRI(s). All
+  vertices, at either the top or sub-levels, must have at least a `self`
+  relation.
+
+* Multiple edges under a particular link relation ought to be unique.
+  This isn't mandated by the specification, but should be enforced by
+  any implementation.
 
 * State is optional, but otherwise should be an array (as discussed) or
   a hash of at least one key-value pair. (An empty JSON object is not
@@ -500,7 +511,87 @@ Recursive state:
 
 It's worth noting that while recursive state is supported, it is
 unlikely to be regularly employed productively as it doesn't reflect
-many real world use-cases.
+many real world use-cases. It could be useful, for example, when
+representing a "stateful" collection (i.e., where a collection has
+non-trivial top-level state):
+
+```json
+{
+  "links": {
+    "self": "/person/foo"
+  },
+  "state": [
+    {
+      "links": {
+        "self": "/person/foo#self",
+        "children": [
+          "/person/bar",
+          "/person/quux"
+        ]
+      },
+      "state": {
+        "name":     "Joe Bloggs",
+        "children": ["bar", "quux"]
+      }
+    },
+    {
+      "links": {
+        "self": "/person/foo#children"
+      },
+      "state": [
+        {
+          "links": {
+            "self":   "/person/bar",
+            "parent": "/person/foo"
+          }
+        },
+        {
+          "links": {
+            "self":   "/person/quux",
+            "parent": "/person/foo"
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+This is admittedly messy and something of a blind spot, insofar as this
+specification is concerned. In reality, a stateful collection isn't
+really a collection at all; it, like in the above example, is a genuine
+entity that happens to have a one-to-many relationship. *If* it is
+necessary to fully expand that relationship -- which seems unlikely --
+it would be better to embed it within the top-level state:
+
+```json
+{
+  "links": {
+    "self": "/person/foo",
+    "children": [
+      "/person/bar",
+      "/person/quux"
+    ]
+  },
+  "state": {
+    "name":     "Joe Bloggs",
+    "children": [
+      {
+        "links": {
+          "self":   "/person/bar",
+          "parent": "/person/foo"
+        }
+      },
+      {
+        "links": {
+          "self":   "/person/quux",
+          "parent": "/person/foo"
+        }
+      }
+    ]
+  }
+}
+```
 
 #### Protocol Semantics
 
@@ -527,6 +618,51 @@ possible return values.
 
 <!--
 
+It is possible that state can partially interact with links. For
+example, updating 
+
+State and links can interact. For example, updating the `manager` state
+should be reflected in the `manager` link.
+
+A distinction can be made, when manipulating a resource, regarding what
+gets manipulated and, thus, which HTTP method to use. This forms the
+following typology:
+
+Manipulates Links | Manipulates State | Method
+Yes               | No                | `LINK`/`UNLINK`[19]
+Yes               | Yes               | `PUT`/`POST`
+No                | Yes               | `PUT`/`POST`
+
+Moreover,
+
+A typology of manipulations can be made, which 
+
+Typology
+
+before
+
+{
+  links: {
+    self: '/foo'
+  },
+  state: {
+    name: 'foo'
+  }
+}
+
+after
+
+{
+  links: {
+    self: '/foo',
+    manager: '/bar',
+  },
+  state: {
+    name: 'foo',
+    manager: 'bar'
+  }
+}
+
 For the methods that require a non-trivial request body, WE limit these
 to only manipulating state. Managing edges can be achieved using the
 proposed[19] `LINK` and `UNLINK` methods. For a collection or recursive
@@ -536,7 +672,6 @@ have their edges managed directly using the same methods.
 state/links
 
 data is always the same?
-query string?
 
       nulli~  idem~
 PUT    No      Yes    - create/update resource
@@ -551,6 +686,7 @@ state: [
 ]
 
 n.b. caching
+query string?
 
 -->
 
@@ -558,8 +694,20 @@ n.b. caching
 
 *TODO*
 
+{
+  links: {
+    self: '/',
+    view: '/?view',
+    docs: '/docs'
+  },
+  state: {
+    ...
+  }
+}
+
 <!--
 http links to docs and view hints
+in the Link response / or as part of the doc?
 -->
 
 #### Identification and Registration
