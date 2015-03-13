@@ -130,7 +130,7 @@ human readable text.
 Importantly, arbitrary protocol semantics (unlike HTML's restriction to
 `GET` and `POST`) can be encoded into "actions". The fidelity afforded
 by the specification allows one to define the type level details of any
-request a resource may accept (much like HTML's `form` element).
+request a resource may accept (much like HTML's `form` elements).
 
 All this comes at the cost of complexity: Both in terms of developer
 adoption and interoperability between API deployments and clients.
@@ -168,11 +168,11 @@ request templates.
 The strength of JSON-LD, with Hydra, is also its weakness: Allowing the
 contextualisation to be shimmed into existing data makes for easy
 adoption, while maintaining separation of concerns; however, the
-resulting circumlocution of data and schema complicates what is a fairly
-straightforward concept.
+resulting circumlocution of data and schema complicates what is,
+essentially, a fairly straightforward concept.
 
 (JSON API[12] is very similar to JSON-LD, with Hydra, but seems more
-restrictive an opinionated in its design.)
+restrictive and opinionated in its design.)
 
 ### Discussion
 
@@ -186,13 +186,13 @@ lacking. That said, the ideas they suggest are certainly worthwhile and
 can be built upon; particularly, those of HAL and JSON-LD.
 
 Let us take stock of the mechanisms that are available, the design
-constraints that have been imposed and the system that needs to be
-modelled.
+constraints that have been imposed and the system that ultimately needs
+to be modelled.
 
 #### State
 
 The ultimate aim of a hypermedia type is to model a connected graph of
-information. Each vertex in the graph contains state, which much be
+information. Each vertex in the graph contains state, which must be
 encapsulated, and has edges to other vertices (links). Without loss of
 generality, the edges can be thought of as directed; if there's a
 bidirectional relationship between any two vertices, the edge can simply
@@ -217,10 +217,11 @@ would be a "nice to have", providing it doesn't introduce complexity.
 #### Behaviour; Protocol Semantics
 
 A number of the above proposed solutions (likewise Collection+JSON[13],
-which takes this, amongst other things, to the extreme) encode both
-protocol semantics *and* some form of templating structure for the
-respective HTTP request body (if any). Similarly, other solutions are
-often criticised for not explicitly encoding any protocol semantics.
+which takes this, amongst other things, to its logical conclusion)
+encode both protocol semantics *and* some form of templating structure
+for the respective HTTP request body (if any). Similarly, other
+solutions are often criticised for not explicitly encoding any protocol
+semantics.
 
 Thus the question is: How much metadata should a vertex's resource
 expose for valid edges' protocol semantics? Given HTTP provides a
@@ -229,11 +230,11 @@ mechanism to encode valid request methods on a resource via the
 and *can* include an arbitrary response body, it seems highly
 appropriate to use this to encode protocol semantics per vertex.
 
-Indeed, the `OPTIONS` response body can be thought of as contractual
-interface for any particular vertex. Thus, not only does this beget a
-clean separation of concerns, but also a degree of type safety on how
-vertices are interacted with. All for the cost of just one extra HTTP
-request!
+Indeed, the `OPTIONS` response body could be utilised to provide a
+contractual interface for any particular vertex. Thus, not only does
+this beget a clean separation of concerns, but also a degree of type
+safety on how vertices are interacted with. All for the cost of just one
+extra HTTP request!
 
 #### Application Semantics
 
@@ -273,9 +274,9 @@ entry point, could be interpreted as follows:
   (i.e., `PUT`) -- can be satisfied and how the request should be
   formatted.
 
-* The `PUT` request is constructed and submitted to `/people/foo`. The
-  client waits for a 2xx status code (e.g., `204 No Content`), or
-  otherwise, which is reported back to the user.
+* The `PUT` request is constructed respectfully and submitted to
+  `/people/foo`. The client waits for a 2xx status code (e.g., `204 No
+  Content`), or otherwise, which is reported back to the user.
 
 The point is, of course, that link relations are key to encoding
 application semantics. *How* they are interpreted is outside the scope
@@ -313,8 +314,8 @@ important to human users, adoption.
 
 Resources typically represent single items or a collection thereof.
 Clearly a single item can be represented as a collection of one, so for
-the sake of homogeneity, all state will be encoded as part of a
-collection. This opens a question, hinted at earlier: Should state
+the sake of homogeneity, all state will initially be thought of as part
+of a collection. This opens a question, hinted at earlier: Should state
 specific edges be encoded with respect to the resource, or remain local
 to its respective state?
 
@@ -359,7 +360,7 @@ This can thus be encoded into ABNF[14]:
 For the sake of brevity, the following rules should be understood as
 meaning:
 
-* `IRI` is as internationalised resource identifier[15];
+* `IRI` is an internationalised resource identifier[15];
 
 * `relation` is the link relation type, per RFC5988;
 
@@ -371,7 +372,7 @@ Furthermore, the following is to be noted:
 
 * By allowing the alternation between state and a (potentially empty)
   array of subvertices, the initial design need for a "collection of
-  one" is negated. (Note that it is implied that subvertices should
+  one" is removed. (Note that it is implied that subvertices should
   mirror their top-level representation, but there is no compunction for
   completeness. For example, a collection could -- and probably should
   -- contain summarised representations.)
@@ -497,6 +498,10 @@ Recursive state:
 }
 ```
 
+It's worth noting that while recursive state is supported, it is
+unlikely to be regularly employed productively as it doesn't reflect
+many real world use-cases.
+
 #### Protocol Semantics
 
 As mentioned, the response from an `OPTIONS` request can do more than
@@ -544,6 +549,8 @@ state: [
     "default": [value | null],
     "link": bool -> derives link??
 ]
+
+n.b. caching
 
 -->
 
