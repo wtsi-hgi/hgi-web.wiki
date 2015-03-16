@@ -557,7 +557,7 @@ non-trivial top-level state):
 }
 ```
 
-This is admittedly messy and something of a blind spot, insofar as this
+This is admittedly messy and something of a shortcoming, insofar as this
 specification is concerned. In reality, a stateful collection isn't
 really a collection at all; it, like in the above example, is a genuine
 entity that happens to have a one-to-many relationship. *If* it is
@@ -595,95 +595,106 @@ it would be better to embed it within the top-level state:
 
 #### Protocol Semantics
 
-As mentioned, the response from an `OPTIONS` request can do more than
+As mentioned, the response from an `OPTIONS` request could do more than
 supply an `Allow` header. The specification[17,18] allows for an
 arbitrary response body, provided the appropriate fields associated with
 a non-trivial body are present. This mechanism can be used to convey a
 contractual interface for any given resource. 
+
+The idea behind contract programming is that an interface comes with a
+set of assertions that both parties (in this instance: the client and
+server) must abide by during any transaction. This is enforced by
+several mechanisms:
+
+* *Preconditions*: Logical assertions applied against any input (either
+  atomically, or holistically). This can be to a finer guarantee than
+  that provided by simple type checking. For example, if providing
+  postal address details, one could assert a pattern match against the
+  postal code relevant to that country.
+
+* *Postconditions*: Logical assertions applied against the output. For
+  example, if computing the arithmetic mean, ensure it is between (or
+  equal to) the minimum and maximum input values.
+
+* *Invariants*: Logical assertions applied against state. For example,
+  if adding an element into a queue, ensure it doesn't exceed some
+  maximum length by either refusing to queue the new item, or dequeuing
+  the head. (Note that this differs from conditions insofar as it
+  protects against indirect manipulations.)
 
 HTTP methods can be seen as functions against resources that map
 requests to responses:
 
     Method[Resource] : Request -> Response
 
-Clearly the parameters that each method expects need to be encoded. Some
-methods don't expect or accept a request body (`GET`, `HEAD`, `OPTIONS`
-and `DELETE`), thus there is no need to encode them explicitly, provided
-they exist in the `Allow` header. The semantics (potency) of each method
-are well defined, so there is no need to enumerate this. Likewise for
-the semantics of HTTP response status codes, with respect to encoding
-possible return values.
+As far as clients are concerned, the preconditions -- how the request
+should be constructed and transmitted -- are vital. As the client has no
+control over the server's runtime, it is effectively subordinate in the
+relationship: that is, postconditions and invariants aren't enforceable
+and so can, at best, only provide information to the client. (That said,
+this information, such as the HTTP response status code, can nonetheless
+be useful.) For server developers, all these contracts are important.
+However, our present aim is how these contracts can be encoded and to
+what extent.
+
+The spectrum of allowed methods is already encoded in the `Allow`
+header. Some of these don't expect (or accept) a request body: `GET`,
+`HEAD`, `OPTIONS` and `DELETE`. Thus there is no need to encode this
+explicitly. Moreover, the semantics (potency) of each method are well
+defined, as are those of the HTTP response status codes. So we get quite
+a lot for free just off the back of HTTP.
+
+This leaves us with the non-trivial (i.e., not deleting) manipulation of
+state and links:
+
+* Links (that is, edges from the resource vertex) should be manipulated
+  using the `LINK` and `UNLINK`[19] methods. It is up to the server
+  implementation to update the vertex's representation appropriately.
+  (Note that links of subvertices cannot be changed directly, but all
+  subvertices should be dereferencable via their `self` link and can
+  thus be manipulated therein.)
+
+* Edges that are dependant upon state should not be manipulated using
+  `LINK` and `UNLINK`, but ought to be derived by the server upon
+  respective state manipulations. (As such, server implementations are
+  not obliged to perform the counterpart of deriving state from link
+  manipulations, so clients should not rely on such functionality.)
+
+* State manipulations can be performed using the `PUT` and `POST`
+  methods (`PATCH`[20] on *simple* state objects may optionally be
+  supported by server implementations). The semantics of `POST` assert
+  the creation of a new subordinate to the requested IRI (i.e., create a
+  new item in a collection), while `PUT` is an upsert on the requested
+  IRI (i.e., create/update an item). Given that stateful collections are
+  advised to be encoded as complex state (see above), it's clear that a
+  vertex should thus only accept `PUT` or `POST`, but not both.
+
+From this, it follows that item state, either that of simple state or a
+collection, needs be encoded into the contract. Due to the subordinacy
+of the client -- the ultimate consumer of the `OPTIONS` request --
+preconditions are only relevant to resources that allow `POST` or `PUT`.
+Moreover, as the HTTP response status codes are sufficiently variegated,
+encoding postconditions becomes redundant.
+
+As an invariant contract cannot be enforced by the client, it could also
+be seen as redundant. However, it would provide a client with more
+information about how state can be manipulated, which can be used to
+generate -- or at least hint at -- an appropriate user interface. (e.g.,
+If `age` is defined to be an integer between 0 and 120, the client could
+render a slider widget rather than a plain text input.) Again, this is
+only really relevant to resources that allow `POST` or `PUT`.
 
 *TODO*
 
 <!--
 
-It is possible that state can partially interact with links. For
-example, updating 
-
-State and links can interact. For example, updating the `manager` state
-should be reflected in the `manager` link.
-
-A distinction can be made, when manipulating a resource, regarding what
-gets manipulated and, thus, which HTTP method to use. This forms the
-following typology:
-
-Manipulates Links | Manipulates State | Method
-Yes               | No                | `LINK`/`UNLINK`[19]
-Yes               | Yes               | `PUT`/`POST`
-No                | Yes               | `PUT`/`POST`
-
-Moreover,
-
-A typology of manipulations can be made, which 
-
-Typology
-
-before
-
-{
-  links: {
-    self: '/foo'
-  },
-  state: {
-    name: 'foo'
-  }
+state: {
+  preconditions:  '...js',
+  postconditions: '...js',
+  invariants:  '...js'
 }
 
-after
-
-{
-  links: {
-    self: '/foo',
-    manager: '/bar',
-  },
-  state: {
-    name: 'foo',
-    manager: 'bar'
-  }
-}
-
-For the methods that require a non-trivial request body, WE limit these
-to only manipulating state. Managing edges can be achieved using the
-proposed[19] `LINK` and `UNLINK` methods. For a collection or recursive
-vertex, it is presumed that subvertices are dereferencable and thus can
-have their edges managed directly using the same methods.
-
-state/links
-
-data is always the same?
-
-      nulli~  idem~
-PUT    No      Yes    - create/update resource
-POST   No      No     - create new subresource
-
-state: [
-  {
-    "key": "Key name",
-    "type": "text|number|bool",
-    "default": [value | null],
-    "link": bool -> derives link??
-]
+code on demand constraint (security factors)
 
 n.b. caching
 query string?
@@ -694,6 +705,7 @@ query string?
 
 *TODO*
 
+<!--
 {
   links: {
     self: '/',
@@ -705,7 +717,6 @@ query string?
   }
 }
 
-<!--
 http links to docs and view hints
 in the Link response / or as part of the doc?
 -->
@@ -736,11 +747,14 @@ this is true, however there are objective improvements:
   `form` elements, whereas hypr's contractual interface offers much
   finer control over type safety.
 
+[! hyprAction can be simple or comprehensive]
+
 * hypr's syntax is plainly more straightforward than Collection+JSON,
   while not skimping on expressiveness, which should encourage adoption.
 
-That said, Collection+JSON ought to be acknowledged for paving the way
-towards better thought-out and justified formats for truly RESTful APIs.
+That said, credit where it is due: Collection+JSON ought to be
+acknowledged for paving the way towards better thought-out and justified
+formats for facilitating truly RESTful APIs.
 
 ## Tooling
 
@@ -794,10 +808,10 @@ towards better thought-out and justified formats for truly RESTful APIs.
    RFC
 
 15. Duerst, M. et al (2005) [RFC3987 - Internationalized Resource
-   Identifiers (IRIs)](http://www.ietf.org/rfc/rfc3987.txt); IETF RFC
+   Identifiers (IRIs)](http://tools.ietf.org/rfc/rfc3987.txt); IETF RFC
 
 16. Bray, T. *(ed.)* (2014) [RFC7159 - The JavaScript Object Notation
-   (JSON) Data Interchange Format](www.ietf.org/rfc/rfc7159.txt); IETF
+   (JSON) Data Interchange Format](http://tools.ietf.org/rfc/rfc7159.txt); IETF
    RFC
 
 17. Fielding, R. et al (1999) [RFC2616 - Hypertext Transfer Protocol --
@@ -808,4 +822,7 @@ towards better thought-out and justified formats for truly RESTful APIs.
    IETF RFC
 
 19. Snell, J. (2014) [Internet-Draft - HTTP Link and Unlink
-   Methods](http://www.ietf.org/id/draft-snell-link-method.txt)
+   Methods](http://tools.ietf.org/id/draft-snell-link-method.txt)
+
+20. Dusseault, L. et al (2010) [RFC5789 - PATCH Method for
+   HTTP](http://tools.ietf.org/rfc/rfc5789.txt); IETF RFC
