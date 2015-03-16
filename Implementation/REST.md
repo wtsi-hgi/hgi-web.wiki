@@ -336,29 +336,31 @@ dimension of expressiveness.
 
 This can thus be encoded into ABNF[14]:
 
-    vertex     = "{" links *1( "," state ) "}"
+```abnf
+vertex     = "{" links *1( "," state ) "}"
 
-    links      = DQUOTE link-key DQUOTE ":" link-hash
+links      = DQUOTE link-key DQUOTE ":" link-hash
 
-    link-key   = "links"
+link-key   = "links"
 
-    link-hash  = "{" self-link 0*( "," rel-link ) "}"
+link-hash  = "{" self-link 0*( "," rel-link ) "}"
 
-    self-link  = DQUOTE "self" DQUOTE ":" json-iri
+self-link  = DQUOTE "self" DQUOTE ":" json-iri
 
-    rel-link   = DQUOTE relation DQUOTE ":"
-                 ( json-iri / "[" json-iri 0*( "," json-iri ) "]" )
+rel-link   = DQUOTE relation DQUOTE ":"
+             ( json-iri / "[" json-iri 0*( "," json-iri ) "]" )
 
-    json-iri   = DQUOTE IRI QUOTE
+json-iri   = DQUOTE IRI QUOTE
 
-    state      = DQUOTE state-key DQUOTE ":"
-                 ( state-hash / "[" *1( vertex 0*( "," vertex ) ) "]" )
+state      = DQUOTE state-key DQUOTE ":"
+             ( state-hash / "[" *1( vertex 0*( "," vertex ) ) "]" )
 
-    state-key  = "state"
+state-key  = "state"
 
-    state-hash = "{" kv-pair 0*( "," kv-pair ) "}"
+state-hash = "{" kv-pair 0*( "," kv-pair ) "}"
 
-    kv-pair    = DQUOTE key DQUOTE ":" JSON
+kv-pair    = DQUOTE key DQUOTE ":" JSON
+```
 
 For the sake of brevity, the following rules should be understood as
 meaning:
@@ -669,20 +671,119 @@ state and links:
   advised to be encoded as complex state (see above), it's clear that a
   vertex should thus only accept `PUT` or `POST`, but not both.
 
-From this, it follows that item state, either that of simple state or a
-collection, needs be encoded into the contract. Due to the subordinacy
-of the client -- the ultimate consumer of the `OPTIONS` request --
-preconditions are only relevant to resources that allow `POST` or `PUT`.
-Moreover, as the HTTP response status codes are sufficiently variegated,
-encoding postconditions becomes redundant.
+From this, it follows that item state, either that of simple state or of
+a collection, needs to be encoded into the contract. Due to the
+subordinacy of the client -- the ultimate consumer of the `OPTIONS`
+request -- preconditions are only relevant to resources that allow
+`POST` or `PUT`.  Moreover, as the HTTP response status codes are
+sufficiently variegated, encoding postconditions becomes redundant.
 
 As an invariant contract cannot be enforced by the client, it could also
 be seen as redundant. However, it would provide a client with more
 information about how state can be manipulated, which can be used to
 generate -- or at least hint at -- an appropriate user interface. (e.g.,
 If `age` is defined to be an integer between 0 and 120, the client could
-render a slider widget rather than a plain text input.) Again, this is
-only really relevant to resources that allow `POST` or `PUT`.
+render a slider widget rather than a plain text input.) While this is
+mostly relevant to resources that allow `POST` or `PUT`, the metadata
+may be useful to other methods.
+
+To encode this, the same syntax as proposed above can be employed, with
+some additional semantics imposed to serve the purpose of describing
+contracts:
+
+1. A minimal contract for resources that allow state manipulation should
+   be a minimal representation per the defined grammar (i.e., a `links`
+   section with a `self` link). This is vacuous insofar as it provides
+   no information about a resource's state and thus is of little use.
+
+2. To provide minimal information on a resource's state, the `state`
+   section ought to enumerate each state key with a type definition:
+
+```abnf
+type-def    = "{"
+                label
+                *1("," datatype)
+                *1("," default)
+                *1("," required)
+                *1("," read-only)
+              "}"
+
+label       = DQUOTE label-key DQUOTE ":" json-string
+
+label-key   = "label"
+
+datatype    = DQUOTE type-key DQUOTE ":"
+              ( DQUOTE ( "text" / "number" / "bool" ) DQUOTE / enum )
+
+type-key    = "type"
+
+enum        = "{" kv-pair 0*( "," kv-pair ) "}"
+
+kv-pair     = DQUOTE key DQUOTE ":" json-string
+
+default     = DQUOTE def-key DQUOTE ":" json-value
+
+def-key     = "default"
+
+required    = DQUOTE reqd-key DQUOTE ":" json-bool
+
+reqd-key    = "required"
+
+read-only   = DQUOTE ro-key DQUOTE ":" json-bool
+
+ro-key      = "readOnly"
+
+json-string = DQUOTE string DQUOTE
+
+json-bool   = "true" / "false"
+```
+
+A minimal type definition consists of a simple label that concisely
+describes the field. In addition to this, a simple datatype (string,
+numeric, Boolean or key-value enumeration) can be optionally provided,
+as can its default value (matching the datatype), the condition of its
+requirement and write permission (assumed defaults being optional,
+writeable, blank text). For example:
+
+```json
+{
+  "links": {
+    "self": "/"
+  },
+  "state": {
+    "id": {
+      "label":    "ID",    
+      "readOnly": true
+    },
+    "name": {
+      "label":    "Name",  
+      "required": true
+    },
+    "age": {
+      "label": "Age",
+      "type":  "number"
+    },
+    "gender": {
+      "label": "Gender", 
+      "type": {
+        "m": "Male", 
+        "f": "Female"
+      }
+    },
+    "dexterity": {
+      "label":   "Right Handed",
+      "type":    "bool",
+      "default": true
+    },
+    "tagline": {
+      "label": "Write something about yourself"
+    }
+  }
+}
+```
+
+Note the implication that read-only elements are handled by the server,
+whether creating a new resource or updating an existing one.
 
 *TODO*
 
