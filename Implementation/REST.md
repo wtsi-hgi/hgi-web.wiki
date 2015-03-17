@@ -337,7 +337,7 @@ dimension of expressiveness.
 This can thus be encoded into ABNF[14]:
 
 ```abnf
-vertex     = "{" links *1( "," state ) "}"
+vertex     = "{" links [ "," state ] "}"
 
 links      = DQUOTE link-key DQUOTE ":" link-hash
 
@@ -350,22 +350,22 @@ self-link  = DQUOTE "self" DQUOTE ":" json-iri
 rel-link   = DQUOTE relation DQUOTE ":"
              ( json-iri / "[" json-iri 0*( "," json-iri ) "]" )
 
-json-iri   = DQUOTE IRI QUOTE
+json-iri   = DQUOTE iri QUOTE
 
 state      = DQUOTE state-key DQUOTE ":"
-             ( state-hash / "[" *1( vertex 0*( "," vertex ) ) "]" )
+             ( state-hash / "[" [ vertex 0*( "," vertex ) ] "]" )
 
 state-key  = "state"
 
 state-hash = "{" kv-pair 0*( "," kv-pair ) "}"
 
-kv-pair    = DQUOTE key DQUOTE ":" JSON
+kv-pair    = DQUOTE key DQUOTE ":" json-value
 ```
 
 For the sake of brevity, the following rules should be understood as
 meaning:
 
-* `json-iri` is the JSON[16] serialisation of `IRI`, an
+* `json-iri` is the JSON[16] serialisation of `iri`, an
   internationalised resource identifier[15];
 
 * `relation` is the link relation type, per RFC5988, and can be
@@ -374,7 +374,7 @@ meaning:
 * `key` is a valid JSON object key, noting that `self` is taken and
   `view` and `docs` are reserved words (see later);
 
-* `JSON` is any valid JSON.
+* `json-value` is any valid JSON.
 
 Furthermore, the following is to be noted:
 
@@ -597,7 +597,7 @@ it would be better to embed it within the top-level state:
 
 #### Protocol Semantics
 
-As mentioned, the response from an `OPTIONS` request could do more than
+As mentioned, the response from an `OPTIONS` request can do more than
 supply an `Allow` header. The specification[17,18] allows for an
 arbitrary response body, provided the appropriate fields associated with
 a non-trivial body are present. This mechanism can be used to convey a
@@ -606,7 +606,7 @@ contractual interface for any given resource.
 The idea behind contract programming is that an interface comes with a
 set of assertions that both parties (in this instance: the client and
 server) must abide by during any transaction. This is enforced by
-several mechanisms:
+several mechanisms ("contracts"):
 
 * *Preconditions*: Logical assertions applied against any input (either
   atomically, or holistically). This can be to a finer guarantee than
@@ -635,9 +635,9 @@ control over the server's runtime, it is effectively subordinate in the
 relationship: that is, postconditions and invariants aren't enforceable
 and so can, at best, only provide information to the client. (That said,
 this information, such as the HTTP response status code, can nonetheless
-be useful.) For server developers, all these contracts are important.
-However, our present aim is how these contracts can be encoded and to
-what extent.
+be useful.) For server developers, all these contracts are important to
+the specification of the graph. However, our present aim is how these
+contracts can be encoded, and to what extent, for clients.
 
 The spectrum of allowed methods is already encoded in the `Allow`
 header. Some of these don't expect (or accept) a request body: `GET`,
@@ -669,23 +669,23 @@ state and links:
   new item in a collection), while `PUT` is an upsert on the requested
   IRI (i.e., create/update an item). Given that stateful collections are
   advised to be encoded as complex state (see above), it's clear that a
-  vertex should thus only accept `PUT` or `POST`, but not both.
+  vertex should thus only ever accept `PUT` or `POST`, exclusively.
 
 From this, it follows that item state, either that of simple state or of
-a collection, needs to be encoded into the contract. Due to the
+a collection, needs to be encoded into the contracts. Due to the
 subordinacy of the client -- the ultimate consumer of the `OPTIONS`
 request -- preconditions are only relevant to resources that allow
-`POST` or `PUT`.  Moreover, as the HTTP response status codes are
+`POST` or `PUT`. Furthermore, as the HTTP response status codes are
 sufficiently variegated, encoding postconditions becomes redundant.
 
 As an invariant contract cannot be enforced by the client, it could also
-be seen as redundant. However, it would provide a client with more
+be seen as redundant. However, it could provide a client with more
 information about how state can be manipulated, which can be used to
 generate -- or at least hint at -- an appropriate user interface. (e.g.,
 If `age` is defined to be an integer between 0 and 120, the client could
 render a slider widget rather than a plain text input.) While this is
 mostly relevant to resources that allow `POST` or `PUT`, the metadata
-may be useful to other methods.
+may still be useful to other methods.
 
 To encode this, the same syntax as proposed above can be employed, with
 some additional semantics imposed to serve the purpose of describing
@@ -702,10 +702,11 @@ contracts:
 ```abnf
 type-def    = "{"
                 label
-                *1("," datatype)
-                *1("," default)
-                *1("," required)
-                *1("," read-only)
+                [ "," datatype ]
+                [ "," default ]
+                [ "," required ]
+                [ "," read-only ]
+                *( "," extension )
               "}"
 
 label       = DQUOTE label-key DQUOTE ":" json-string
@@ -732,6 +733,8 @@ reqd-key    = "required"
 read-only   = DQUOTE ro-key DQUOTE ":" json-bool
 
 ro-key      = "readOnly"
+
+extension   = DQUOTE ext-key DQUOTE ":" json-value
 
 json-string = DQUOTE string DQUOTE
 
@@ -782,25 +785,79 @@ writeable, blank text). For example:
 }
 ```
 
-Note the implication that read-only elements are handled by the server,
-whether creating a new resource or updating an existing one.
+(Note the implication that read-only elements are handled by the server,
+whether creating a new resource or updating an existing one.)
+
+This specification allows for any number of extension fields (the
+registration, semantics and consumption of which are a digression for
+another day!) These can be used, in concert, to specify the invariants
+contract.
+
+It is important to note that ad hoc extensions growing into an unbounded
+space could easily become unmaintainable and detract from the key tenet
+of simplicity. While that is theoretically true, the allowances and
+constraints that an invariant contract impose are much more limited than
+those of the preconditions. This thus seems like a reasonable compromise
+for the encoding of such.
 
 *TODO*
 
 <!--
+3. As discussed, type hinting is the first step towards strong,
+   contractual guarantees.
+   
+   One could make further steps by specifying
+   increasingly complex configuration options on type definitions. When
+   growing into an unbounded space, this could easily become
+   unmaintainable and ultimately detract from the key tenet of
+   simplicity. Thus, these steps are skipped and the oft overlooked
+   Fielding constraint of "Code of Demand" is employed. That is,
+   contractual interfaces are specified by linking to code (presumably,
+   but not necessarily, JavaScript), using the relations `preconditions`
+   and/or `invariants`.
 
-state: {
-  preconditions:  '...js',
-  postconditions: '...js',
-  invariants:  '...js'
-}
+**Security Advisory** Clients *should not* execute code from untrusted
+sources. All external code ought to be run in a sandboxed environment.
 
-code on demand constraint (security factors)
-
-n.b. caching
-query string?
-
+[Consistent interface]
+[Query string?]
 -->
+
+##### Example
+
+A `GET` request on `/queue` responds with:
+
+```json
+{
+  "links": {
+    "self": "/queue"
+  },
+  "state": []
+}
+```
+
+An `OPTIONS` request on `/queue` responds with:
+
+```json
+{
+  "links": {
+    "self": "/queue",
+    "invariants": "/queue-invariants.js"
+  },
+  "state": {
+    "id": {"label": "ID", "readOnly": true},
+    "payload": {"label": "Data"}
+  }
+}
+```
+
+...with an `Allow` header of: `OPTIONS, GET, HEAD, POST`
+
+A `GET` on `/queue-invariants.js` gives:
+
+```js
+
+```
 
 #### Human Interface
 
@@ -845,10 +902,12 @@ this is true, however there are objective improvements:
   maintenance.
 
 * Collection+JSON's templating mimics the semantics provided by HTML's
-  `form` elements, whereas hypr's contractual interface offers much
-  finer control over type safety.
+  `form` elements, whereas hypr builds upon this with an optional
+  contractual interface that offers much finer control over type safety.
 
-[! hyprAction can be simple or comprehensive]
+* While hyprAction representations can be complicated, it can be
+  minimally simplistic and, as such, offers a progressive enhancement
+  route for developers to follow.
 
 * hypr's syntax is plainly more straightforward than Collection+JSON,
   while not skimping on expressiveness, which should encourage adoption.
