@@ -917,9 +917,39 @@ collections of collections, etc.
 sources. All external code ought to be run in a sandboxed environment.
 
 [Consistent interface]
-[Query string?]
 
 -->
+
+Finally, resources *may* optionally support query string parameters.
+These can be represented by using appropriate templating on the `self`
+link of the resource. For example:
+
+```json
+{
+  "links": {
+    "self": "/people{?name,mail}"
+  },
+  "state": {
+    "links": {
+      "self": "/people/{id}"
+    },
+    "state": {
+      "id": {
+        "label":    "User ID",
+        "readOnly": true
+      },
+      "name": {
+        "label":    "Name",
+        "required": true
+      },
+      "mail": {
+        "label":    "E-Mail Address",
+        "required": true
+      }
+    }
+  }
+}
+```
 
 #### Human Interface
 
