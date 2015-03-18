@@ -50,7 +50,7 @@ impedance mismatch.
 The standard resolution is to "hack" special hypermedia properties into
 JSON documents, but many solutions are either lacking or overly
 complicated. A less common, but increasingly popular solution -- used on
-its own, or in conjunction with the former -- is to use the HTTP 'Link'
+its own, or in conjunction with the former -- is to use the HTTP `Link`
 response header to associate the resource (e.g., in plain JSON) with
 another (or several others) that describes its schema. This approach
 comes with the potential for very fine fidelity, but at the cost of
@@ -90,7 +90,8 @@ It only really falls down in two aspects:
 2. HTML comes with a lot of unnecessary baggage that isn't required by
    an API, but is eminently useful for human-readable hypermedia (its
    original intention). As such, there is more friction imposed on the
-   developer to either generate or parse this consistently.
+   developer to either generate or parse this both economically and
+   consistently.
 
 Given these actually quite minor failings, it is reasonable for a
 RESTful web API to support HTML output (e.g., if that's all a client
@@ -293,8 +294,8 @@ restraints. Thus careful thought ought to be put into any API's design.
 
 Of course, while self-describing data -- as far as machines are
 concerned -- is the aim, some [many?] APIs still ought to be consumable
-by human agents. This is where the `Link` HTTP response header field can
-be used with more efficacy.
+by human agents. This is where the `Link` HTTP response header field
+could be used with more efficacy.
 
 Specifically, human readable documentation for each vertex, its links
 and behaviours could be generated and linked. This will enable humans to
@@ -365,7 +366,7 @@ kv-pair    = DQUOTE key DQUOTE ":" json-value
 For the sake of brevity, the following rules should be understood as
 meaning:
 
-* `json-iri` is the JSON[16] serialisation of `iri`, an
+* `json-iri` is the JSON[16] serialisation of an `iri` string, an
   internationalised resource identifier[15];
 
 * `relation` is the link relation type, per RFC5988, and can be
@@ -621,8 +622,8 @@ several mechanisms ("contracts"):
 * *Invariants*: Logical assertions applied against state. For example,
   if adding an element into a queue, ensure it doesn't exceed some
   maximum length by either refusing to queue the new item, or dequeuing
-  the head. (Note that this differs from conditions insofar as it
-  protects against indirect manipulations.)
+  the head. (Note that this differs from pre/postconditions insofar as
+  it protects against indirect manipulations.)
 
 HTTP methods can be seen as functions against resources that map
 requests to responses:
@@ -676,8 +677,8 @@ contract can only be enforced insofar as direct manipulation is
 concerned; this effectively aligns its function with the precondition
 contract, with potential hints at indirect state change. While
 postconditions are out of scope, HTTP response status codes are
-sufficiently variegated that the client can deduce the nature of any
-contract violation.
+sufficiently variegated that the client can at least deduce the nature
+of any contract violation.
 
 In most instances, it is clear that a vertex should only ever accept
 `PUT` or `POST`, exclusively. However, in the case of a stateful
@@ -699,14 +700,14 @@ For the representation, the same syntax as proposed above can be
 employed, with some addition semantics imposed to serve the purpose of
 describing contacts:
 
-1. A minimal contract for resources that allow state manipulation should
-   be a minimal representation per the defined grammar (i.e., a `links`
-   section with a `self` link). This is completely vacuous insofar as it
-   provides no information about a resource's state, but is relevant for
-   stateless resources.
+A minimal contract for resources that allow state manipulation should be
+a minimal representation per the defined grammar (i.e., a `links`
+section with a `self` link). This is completely vacuous insofar as it
+provides no information about a resource's state, but is relevant for
+stateless resources.
 
-2. To provide minimal information on a resource's state, the `state`
-   section ought to enumerate each state key with a type definition:
+To provide minimal information on a resource's state, the `state`
+section ought to enumerate each state key with a type definition:
 
 ```abnf
 type-def    = "{"
@@ -756,7 +757,7 @@ another day!) Extensions should be used to enhance the functionality of
 the existing grammar; but it is important to remember that ad hoc
 extensions growing into an unbounded space could easily become
 unmaintainable and detract from the key tenet of simplicity, so should
-not be abused. For example:
+not be abused. That notwithstanding, example extensions include:
 
 * A subtyping extension could be used to give more meaning to JSON's
   minimal types (e.g., "text" could be augmented with a "datetime"
@@ -773,7 +774,7 @@ its default value (matching the datatype; defaulting to `null`), the
 condition of its requirement (default optional), write permission
 (default writeable) and extensions.
 
-(Note that something cannot be required *and* read only! Moreover, it is
+(Note that something cannot be required *and* read-only! Moreover, it is
 implied that read-only elements must be handled by the server, whether
 creating a new resource or updating an existing one, and could thus be
 seen as part of the invariant contract.)
@@ -897,23 +898,22 @@ provides another hint that the resource represents a genuine collection.
 One could envision a chain of such nested representations to define
 collections of collections, etc.
 
-Thus there is a reasonable mechanism to describe data schemata. However,
+This is thus a reasonable mechanism to describe data schemata. However,
 it has a few shortcomings; specifically the arbitrariness of type
 definition extensions and intrastate interactions. To accommodate these
-contractual interfaces:
+deficiencies, a schema representation may link, with the link relation
+of `contract`, to executable code -- presumably, by not necessarily,
+JavaScript -- per the Fielding constraint of "Code on Demand". This code
+must represent a logical predication on the resource state, that can be
+used by the client to validate input before being transmitted to the
+server.
 
-3. In addition to type definitions, a schema representation may link,
-   with the link relation of `contract`, to executable code --
-   presumably, by not necessarily, JavaScript -- per the Fielding
-   constraint of "Code on Demand". This code must represent a logical
-   predication on the resource state, that can be used by the client to
-   validate input before being transmitted to the server.
+(Note that this is the reason why the vertex representation is used, so
+stateful collection members can be associated with their own contract
+separate from that of the collection resource.)
 
-   (Note that this is the reason why vertex representation is used, so
-   stateful collection members can be associated with their own contract
-   separate from that on the collection resource.)
-
-That is, we have a function that takes state and returns a Boolean:
+That is, we have a function (or a number of functions, which will be
+conjoined) that takes state and returns a Boolean:
 
     contract : state -> Boolean
 
@@ -924,8 +924,7 @@ CommonJS modules for JavaScript). Ultimately the client is responsible
 for consuming and executing this code appropriately.
 
 **Security Advisory** Clients *should not* execute code from untrusted
-sources. All trusted external code ought to be run in a sandboxed
-environment.
+sources. All trusted code ought to be run in a sandboxed environment.
 
 For example:
 
@@ -974,14 +973,14 @@ module.exports = function(state) {
 };
 ```
 
-Note that the contract augments the constraints imposed by the type
+Note that the predicate augments the constraints imposed by the type
 definitions. That is, type checking must be performed first, before the
 executable contract, by the client.
 
 Finally, resources may optionally support query string parameters.
 These can be represented by using appropriate templating on the `self`
-link of the resource. For example, presuming this represents the schema
-of a simple collection:
+link of the resource. For example, presuming the following represents
+the schema of a simple collection:
 
 ```json
 {
@@ -1005,6 +1004,9 @@ of a simple collection:
 }
 ```
 
+(It is worth noting that the HTTP specification disallows caching of
+`OPTIONS` responses. This is unfortunate, but not the end of the world.)
+
 #### Human Interface
 
 To facilitate human interests, two link relations on a vertex have
@@ -1013,9 +1015,9 @@ documentation and resources that are meant for defining user interface
 specifics, respectively. How these resources are represented and
 interpreted by clients is out of the scope of this specification.
 
-These links are encoded into the representation, rather than using the
-`Link` response header, for the sake of encapsulation, should it be
-taken out of the context of HTTP.
+Despite the previous discussion, these links are to be encoded into the
+representation, rather than using the `Link` response header, for the
+sake of encapsulation, should it be taken out of the context of HTTP.
 
 #### Identification and Registration
 
