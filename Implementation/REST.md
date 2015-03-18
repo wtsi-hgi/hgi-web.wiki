@@ -702,15 +702,11 @@ describing contacts:
 1. A minimal contract for resources that allow state manipulation should
    be a minimal representation per the defined grammar (i.e., a `links`
    section with a `self` link). This is completely vacuous insofar as it
-   provides no information about a resource's state.
+   provides no information about a resource's state, but is relevant for
+   stateless resources.
 
 2. To provide minimal information on a resource's state, the `state`
-   section ought to enumerate each state key with a type definition.
-   When there is any ambiguity as to which entity this applies to (in
-   the case of stateful collections), the `state` section must first be
-   subcategorised with `self` and `child` keys.
-
-Type definitions are formatted as follows:
+   section ought to enumerate each state key with a type definition:
 
 ```abnf
 type-def    = "{"
@@ -775,7 +771,14 @@ to this, a simple datatype -- string, numeric, Boolean or key-value
 enumeration -- can be optionally provided (defaults to string), as can
 its default value (matching the datatype), the condition of its
 requirement (default optional), write permission (default writeable) and
-extensions. For example:
+extensions.
+
+(Note that something cannot be required *and* read only! Moreover, it is
+implied that read-only elements must be handled by the server, whether
+creating a new resource or updating an existing one, and could be seen
+as part of the invariant contract.)
+
+For example, on simple state (i.e., `PUT` potentially allowed):
 
 ```json
 {
@@ -814,10 +817,85 @@ extensions. For example:
 }
 ```
 
-(Note the implication that read-only elements are handled by the server,
-whether creating a new resource or updating an existing one. This could
-be seen as part of the invariant contract.)
+On a simple collection (i.e., `POST` but not `PUT` allowed):
 
+```json
+{
+  "links": {
+    "self": "/"
+  },
+  "state": {
+    "id": {
+      "label":    "Index",
+      "type":     "number"
+      "readOnly": true
+    },
+    "name": {
+      "label":    "Name"
+      "required": true
+    }
+  }
+}
+```
+
+Note that the type definition grammar only supports atomic datatypes and
+provides no support for collections. To resolve this, if any key in the
+`state` section happens to be an embedded vertex, using this schema
+representation, this is to be interpreted as a homogeneous collection of
+that type. If the resource allows both `POST` and `PUT`, then that will
+be construed as defining subvertices (in which case, the key name
+doesn't matter and so can be chosen not to conflict with genuine state
+keys), otherwise (i.e., just `PUT`) it will be considered to be an
+embedded collection.
+
+For example, the schema for a genuinely stateful collection (i.e., where
+subvertices are in a different class than the resource, hence allowing
+both `POST` and `PUT`) could be represented as follows:
+
+```json
+{
+  "links": {
+    "self": "/building/hq"
+  },
+  "state": {
+    "name": {
+      "label":    "Building Name",
+      "required": true
+    },
+    "address": {
+      "label":    "Address"
+    },
+    "rooms": {
+      "links": {
+        "self": "/building/hq/{name}"
+      },
+      "state": {
+        "name": {
+          "label":    "Room ID",
+          "required": true
+        },
+        "capacity": {
+          "label":    "Capacity",
+          "type":     "number",
+          "required": true
+        },
+        "projector": {
+          "label":    "Projector Available",
+          "type":     "bool",
+          "default":  false
+        }
+      }
+    }
+  }
+}
+```
+
+Note that, in these cases, the type definition for the resource can be
+shared with the subvertices. As such, the `self` link for the subvertex
+schema must be parameterised[21]; this, with the `Allow` values, also
+provides another hint that the resource represents a genuine collection.
+One could envision a chain of such nested representations to define
+collections of collections, etc.
 
 *TODO*
 
@@ -841,42 +919,6 @@ sources. All external code ought to be run in a sandboxed environment.
 [Consistent interface]
 [Query string?]
 
-
-##### Example
-
-A `GET` request on `/queue` responds with:
-
-```json
-{
-  "links": {
-    "self": "/queue"
-  },
-  "state": []
-}
-```
-
-An `OPTIONS` request on `/queue` responds with:
-
-```json
-{
-  "links": {
-    "self": "/queue",
-    "invariants": "/queue-invariants.js"
-  },
-  "state": {
-    "id": {"label": "ID", "readOnly": true},
-    "payload": {"label": "Data"}
-  }
-}
-```
-
-...with an `Allow` header of: `OPTIONS, GET, HEAD, POST`
-
-A `GET` on `/queue-invariants.js` gives:
-
-```js
-
-```
 -->
 
 #### Human Interface
@@ -1006,3 +1048,6 @@ formats for facilitating truly RESTful APIs.
 
 20. Dusseault, L. et al (2010) [RFC5789 - PATCH Method for
    HTTP](http://tools.ietf.org/rfc/rfc5789.txt); IETF RFC
+
+21. Gregorio, J. et al (2012) [RFC6570 - URI
+   Template](http://tools.ietf.org/rfc/rfc6570.txt); IETF RFC
