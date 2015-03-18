@@ -920,7 +920,7 @@ sources. All external code ought to be run in a sandboxed environment.
 
 -->
 
-Finally, resources *may* optionally support query string parameters.
+Finally, resources may optionally support query string parameters.
 These can be represented by using appropriate templating on the `self`
 link of the resource. For example:
 
@@ -953,23 +953,15 @@ link of the resource. For example:
 
 #### Human Interface
 
-*TODO*
+To facilitate human interests, two link relations on a vertex have
+reserved semantics: `docs` and `view`. These can point to human readable
+documentation and resources that are meant for defining user interface
+specifics, respectively. How these resources are represented and
+interpreted by clients is out of the scope of this specification.
 
-<!--
-{
-  links: {
-    self: '/',
-    view: '/?view',
-    docs: '/docs'
-  },
-  state: {
-    ...
-  }
-}
-
-http links to docs and view hints
-in the Link response / or as part of the doc?
--->
+These links are encoded into the representation, rather than using the
+`Link` response header, for the sake of encapsulation, should it be
+taken out of the context of HTTP.
 
 #### Identification and Registration
 
