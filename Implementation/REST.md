@@ -292,7 +292,7 @@ restraints. Thus careful thought ought to be put into any API's design.
 #### Presentation and Documentation
 
 Of course, while self-describing data -- as far as machines are
-concerned -- is our aim, some [many?] APIs still ought to be consumable
+concerned -- is the aim, some [many?] APIs still ought to be consumable
 by human agents. This is where the `Link` HTTP response header field can
 be used with more efficacy.
 
@@ -562,7 +562,7 @@ non-trivial top-level state):
 This is admittedly messy and something of a shortcoming, insofar as this
 specification is concerned. In reality, a stateful collection isn't
 really a collection at all; it, like in the above example, is a genuine
-entity that happens to have a one-to-many relationship. *If* it is
+entity that happens to include a one-to-many relationship. *If* it is
 necessary to fully expand that relationship -- which seems unlikely --
 it would be better to embed it within the top-level state:
 
@@ -632,12 +632,12 @@ requests to responses:
 As far as clients are concerned, the preconditions -- how the request
 should be constructed and transmitted -- are vital. As the client has no
 control over the server's runtime, it is effectively subordinate in the
-relationship: that is, postconditions and invariants aren't enforceable
-and so can, at best, only provide information to the client. (That said,
-this information, such as the HTTP response status code, can nonetheless
-be useful.) For server developers, all these contracts are important to
-the specification of the graph. However, our present aim is how these
-contracts can be encoded, and to what extent, for clients.
+relationship: that is, postconditions and, to some extent, invariants
+aren't enforceable and so can, at best, only provide information to the
+client. (That said, this information may nonetheless be useful.) For
+server developers, all these contracts are important for the graph's
+specification. Thus the issue is how these contracts can be represented,
+and to what extent.
 
 The spectrum of allowed methods is already encoded in the `Allow`
 header. Some of these don't expect (or accept) a request body: `GET`,
@@ -667,37 +667,50 @@ state and links:
   supported by server implementations). The semantics of `POST` assert
   the creation of a new subordinate to the requested IRI (i.e., create a
   new item in a collection), while `PUT` is an upsert on the requested
-  IRI (i.e., create/update an item). Given that stateful collections are
-  advised to be encoded as complex state (see above), it's clear that a
-  vertex should thus only ever accept `PUT` or `POST`, exclusively.
+  IRI (i.e., create/update an item).
 
-From this, it follows that item state, either that of simple state or of
-a collection, needs to be encoded into the contracts. Due to the
-subordinacy of the client -- the ultimate consumer of the `OPTIONS`
-request -- preconditions are only relevant to resources that allow
-`POST` or `PUT`. Furthermore, as the HTTP response status codes are
-sufficiently variegated, encoding postconditions becomes redundant.
+From this, it follows that only state schemata need be represented by
+contracts. Due to the subordinacy of the client, it is only able to
+enforce preconditions and, to a lesser extent, invariants. An invariant
+contract can only be enforced insofar as direct manipulation is
+concerned; this effectively aligns its function with the precondition
+contract, with potential hints at indirect state change. While
+postconditions are out of scope, HTTP response status codes are
+sufficiently variegated that the client can deduce the nature of any
+contract violation.
 
-As an invariant contract cannot be enforced by the client, it could also
-be seen as redundant. However, it could provide a client with more
-information about how state can be manipulated, which can be used to
-generate -- or at least hint at -- an appropriate user interface. (e.g.,
-If `age` is defined to be an integer between 0 and 120, the client could
-render a slider widget rather than a plain text input.) While this is
-mostly relevant to resources that allow `POST` or `PUT`, the metadata
-may still be useful to other methods.
+In most instances, it is clear that a vertex should only ever accept
+`PUT` or `POST`, exclusively. However, in the case of a stateful
+collection -- which is advised to be encoded as simple state with
+collection data optionally embedded, for representation's sake -- the
+vertex could legitimately respond to both (i.e., `PUT` corresponds to
+manipulations on vertex state, while `POST` represents appendage of
+vertices to the collection.) To that end, the HTTP method ought to be
+represented whenever there is ambiguity.
 
-To encode this, the same syntax as proposed above can be employed, with
-some additional semantics imposed to serve the purpose of describing
-contracts:
+Note that, as an additional benefit, suitable schemata representation
+could aid a client in generating an appropriate user interface. For
+example, if `age` state is defined to be an integer between 0 and 120,
+the client could render a slider widget rather than a plain text input.
+As such, this makes the metadata more relevant to other methods (e.g.,
+`GET`) for presentation purposes.
+
+For the representation, the same syntax as proposed above can be
+employed, with some addition semantics imposed to serve the purpose of
+describing contacts:
 
 1. A minimal contract for resources that allow state manipulation should
    be a minimal representation per the defined grammar (i.e., a `links`
-   section with a `self` link). This is vacuous insofar as it provides
-   no information about a resource's state and thus is of little use.
+   section with a `self` link). This is completely vacuous insofar as it
+   provides no information about a resource's state.
 
 2. To provide minimal information on a resource's state, the `state`
-   section ought to enumerate each state key with a type definition:
+   section ought to enumerate each state key with a type definition.
+   When there is any ambiguity as to which entity this applies to (in
+   the case of stateful collections), the `state` section must first be
+   subcategorised with `self` and `child` keys.
+
+Type definitions are formatted as follows:
 
 ```abnf
 type-def    = "{"
@@ -741,12 +754,28 @@ json-string = DQUOTE string DQUOTE
 json-bool   = "true" / "false"
 ```
 
-A minimal type definition consists of a simple label that concisely
-describes the field. In addition to this, a simple datatype (string,
-numeric, Boolean or key-value enumeration) can be optionally provided,
-as can its default value (matching the datatype), the condition of its
-requirement and write permission (assumed defaults being optional,
-writeable, blank text). For example:
+This specification allows for any number of extension fields (the
+registration, semantics and consumption of which are a digression for
+another day!) Extensions should be used to enhance the functionality of
+the existing grammar; but it is important to remember that ad hoc
+extensions growing into an unbounded space could easily become
+unmaintainable and detract from the key tenet of simplicity, so should
+not be abused. For example:
+
+* A subtyping extension could be used to give more meaning to JSON's
+  minimal types (e.g., "text" could be augmented with a "datetime"
+  subtype, etc.).
+
+* Range or pattern matching extensions could be used to provide minimal
+  validation mechanisms.
+
+Thus, a minimal type definition consists of a simple label that
+concisely describes the field (cf. HTML's `label` element). In addition
+to this, a simple datatype -- string, numeric, Boolean or key-value
+enumeration -- can be optionally provided (defaults to string), as can
+its default value (matching the datatype), the condition of its
+requirement (default optional), write permission (default writeable) and
+extensions. For example:
 
 ```json
 {
@@ -786,19 +815,9 @@ writeable, blank text). For example:
 ```
 
 (Note the implication that read-only elements are handled by the server,
-whether creating a new resource or updating an existing one.)
+whether creating a new resource or updating an existing one. This could
+be seen as part of the invariant contract.)
 
-This specification allows for any number of extension fields (the
-registration, semantics and consumption of which are a digression for
-another day!) These can be used, in concert, to specify the invariants
-contract.
-
-It is important to note that ad hoc extensions growing into an unbounded
-space could easily become unmaintainable and detract from the key tenet
-of simplicity. While that is theoretically true, the allowances and
-constraints that an invariant contract impose are much more limited than
-those of the preconditions. This thus seems like a reasonable compromise
-for the encoding of such.
 
 *TODO*
 
@@ -821,7 +840,7 @@ sources. All external code ought to be run in a sandboxed environment.
 
 [Consistent interface]
 [Query string?]
--->
+
 
 ##### Example
 
@@ -858,6 +877,7 @@ A `GET` on `/queue-invariants.js` gives:
 ```js
 
 ```
+-->
 
 #### Human Interface
 
