@@ -769,14 +769,14 @@ Thus, a minimal type definition consists of a simple label that
 concisely describes the field (cf. HTML's `label` element). In addition
 to this, a simple datatype -- string, numeric, Boolean or key-value
 enumeration -- can be optionally provided (defaults to string), as can
-its default value (matching the datatype), the condition of its
-requirement (default optional), write permission (default writeable) and
-extensions.
+its default value (matching the datatype; defaulting to `null`), the
+condition of its requirement (default optional), write permission
+(default writeable) and extensions.
 
 (Note that something cannot be required *and* read only! Moreover, it is
 implied that read-only elements must be handled by the server, whether
-creating a new resource or updating an existing one, and could be seen
-as part of the invariant contract.)
+creating a new resource or updating an existing one, and could thus be
+seen as part of the invariant contract.)
 
 For example, on simple state (i.e., `PUT` potentially allowed):
 
@@ -827,11 +827,11 @@ On a simple collection (i.e., `POST` but not `PUT` allowed):
   "state": {
     "id": {
       "label":    "Index",
-      "type":     "number"
+      "type":     "number",
       "readOnly": true
     },
     "name": {
-      "label":    "Name"
+      "label":    "Name",
       "required": true
     }
   }
