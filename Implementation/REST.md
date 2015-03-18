@@ -897,32 +897,91 @@ provides another hint that the resource represents a genuine collection.
 One could envision a chain of such nested representations to define
 collections of collections, etc.
 
-*TODO*
+Thus there is a reasonable mechanism to describe data schemata. However,
+it has a few shortcomings; specifically the arbitrariness of type
+definition extensions and intrastate interactions. To accommodate these
+contractual interfaces:
 
-<!--
-3. As discussed, type hinting is the first step towards strong,
-   contractual guarantees.
-   
-   One could make further steps by specifying
-   increasingly complex configuration options on type definitions. When
-   growing into an unbounded space, this could easily become
-   unmaintainable and ultimately detract from the key tenet of
-   simplicity. Thus, these steps are skipped and the oft overlooked
-   Fielding constraint of "Code of Demand" is employed. That is,
-   contractual interfaces are specified by linking to code (presumably,
-   but not necessarily, JavaScript), using the relations `preconditions`
-   and/or `invariants`.
+3. In addition to type definitions, a schema representation may link,
+   with the link relation of `contract`, to executable code --
+   presumably, by not necessarily, JavaScript -- per the Fielding
+   constraint of "Code on Demand". This code must represent a logical
+   predication on the resource state, that can be used by the client to
+   validate input before being transmitted to the server.
+
+   (Note that this is the reason why vertex representation is used, so
+   stateful collection members can be associated with their own contract
+   separate from that on the collection resource.)
+
+That is, we have a function that takes state and returns a Boolean:
+
+    contract : state -> Boolean
+
+Clearly the sourcecode must be defined such that it uses a consistent
+interface to expose this function to the client. How this is done is
+dependent upon the language used and the mechanisms it employs (e.g.,
+CommonJS modules for JavaScript). Ultimately the client is responsible
+for consuming and executing this code appropriately.
 
 **Security Advisory** Clients *should not* execute code from untrusted
-sources. All external code ought to be run in a sandboxed environment.
+sources. All trusted external code ought to be run in a sandboxed
+environment.
 
-[Consistent interface]
+For example:
 
--->
+```json
+{
+  "links": {
+    "self":     "/api/example",
+    "contract": "/contracts/example.js"
+  },
+  "state": {
+    "height": {
+      "label":    "Height (m)",
+      "type":     "number",
+      "required": true
+    },
+    "weight": {
+      "label":    "Weight (kg)",
+      "type":     "number",
+      "required": true
+    }
+  }
+}
+```
+
+...with this CommonJS contract:
+
+```js
+var inRange = function(x, min, max) {
+  return x > min && x < max;
+};
+
+module.exports = function(state) {
+  var bmi;
+
+  // Reject invalid values
+  if (!inRange(state.height, 0.5, 2.5) || !inRange(state.weight, 0, 200)) {
+    return false;
+  }
+
+  // Calculate BMI
+  bmi = state.height / (state.weight * state.weight);
+
+  // Only allow "Normal" BMI
+  // Comments on the appropriateness of BMI can be forwarded to /dev/null
+  return inRange(bmi, 25, 30);
+};
+```
+
+Note that the contract augments the constraints imposed by the type
+definitions. That is, type checking must be performed first, before the
+executable contract, by the client.
 
 Finally, resources may optionally support query string parameters.
 These can be represented by using appropriate templating on the `self`
-link of the resource. For example:
+link of the resource. For example, presuming this represents the schema
+of a simple collection:
 
 ```json
 {
@@ -930,22 +989,17 @@ link of the resource. For example:
     "self": "/people{?name,mail}"
   },
   "state": {
-    "links": {
-      "self": "/people/{id}"
+    "id": {
+      "label":    "User ID",
+      "readOnly": true
     },
-    "state": {
-      "id": {
-        "label":    "User ID",
-        "readOnly": true
-      },
-      "name": {
-        "label":    "Name",
-        "required": true
-      },
-      "mail": {
-        "label":    "E-Mail Address",
-        "required": true
-      }
+    "name": {
+      "label":    "Name",
+      "required": true
+    },
+    "mail": {
+      "label":    "E-Mail Address",
+      "required": true
     }
   }
 }
