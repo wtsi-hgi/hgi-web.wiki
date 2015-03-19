@@ -38,6 +38,11 @@ misinformation has its part to play). It is mostly the practical
 problems associated with tooling and, importantly, mechanisms for
 encoding the graph in the first place.
 
+(It should also be noted that creating an API over an information graph,
+per the RESTful model, is out of sorts with the usual RPC paradigm
+followed by traditional APIs. This, too, probably accounts for a lot of
+misunderstanding in this space.)
+
 ## Hypermedia Type
 
 JSON is popular because it is simple, very lightweight and can be easily
