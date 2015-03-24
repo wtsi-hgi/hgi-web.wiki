@@ -434,7 +434,7 @@ Simple state:
 {
   "links": {
     "self":    "/people/foo",
-    "manager": "/people/bar",
+    "manager": "/people/bar"
   },
   "state": {
     "name": "Joe Bloggs",
