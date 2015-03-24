@@ -10,6 +10,7 @@ services stack.
 * Implementation
   * [Security](Security)
   * [On RESTfulness](REST)
+    * [hypr: A Hypermedia Type](hypr)
   * Frontend
     * [Technology Stack](TechStack)
     * [User Interface Design](UI)
