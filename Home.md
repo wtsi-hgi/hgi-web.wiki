@@ -9,7 +9,9 @@ services stack.
   * [HTTP and Me (How I Learned to HATEOAS and Love to REST)](https://speakerdeck.com/xophmeister/http-and-me)
 * Implementation
   * [Security](Security)
-  * [On RESTfulness](REST)
+  * On RESTfulness
+    * [Hypermedia](Hypermedia)
+    * [Modelling the Graph](REST)
     * [hypr: A Hypermedia Type](hypr)
     * [Procedural-Graph Mapping](PGM)
   * Frontend
