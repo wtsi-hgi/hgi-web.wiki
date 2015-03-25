@@ -11,6 +11,7 @@ services stack.
   * [Security](Security)
   * [On RESTfulness](REST)
     * [hypr: A Hypermedia Type](hypr)
+    * [Procedural-Graph Mapping](PGM)
   * Frontend
     * [Technology Stack](TechStack)
     * [User Interface Design](UI)
