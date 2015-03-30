@@ -289,7 +289,7 @@ is not ideal:
 * Collection+JSON's "query templates" are a good idea, but not fully
   fledged.
 
-Next: [Modelling the Graph](REST)
+Next > [Modelling the Graph](REST)
 
 ## References
 

@@ -113,18 +113,23 @@ albeit delegated largely to the server rather than at a protocol level.
 That said, HTTP's semantics do provide significant assistance in
 achieving this aim.
 
+### Caching
+
+*TODO*
+
 ## The Graph
 
-Each vertex can be independently referenced via its IRI[4] over HTTP.
+Each vertex can be independently referenced via its IRI[5] over HTTP.
 While IRIs don't necessarily impose a structure (e.g., `graph:f00ba4` is
-a valid IRI), when used over HTTP there is the implication of a tree.
-This impedance mismatch with a connected graph needs to be resolved.
+a valid IRI), when used over HTTP there is the implication of a
+hierarchical tree. This impedance mismatch with a connected graph needs
+to be resolved.
 
 A tree structure suggests a relationship between a node and its
-children, which is exemplified in current usage. Indeed, the *original*
-HTTP specification imposes this subordinate relationship. While this has
-been subsequently relaxed, in the context of a web API it provides the
-useful cognitive model of items and collections.
+children, which is exemplified in current usage. (As stated, the
+original HTTP specification imposes this subordinate relationship.) In
+the context of a web API, this provides the useful cognitive model of
+items and collections.
 
 Collections should be homogeneous, in that all entities are of the same
 class (respective to their parent). When a resource has multiple
@@ -161,9 +166,10 @@ links, respectively):
                 :         :
                  " " " " "
 
-This machinery restores the graphical nature of the structure.
+This machinery restores the graphical nature of the structure without
+adding unnecessary complication.
   
-Unlike vertices, there is no mechanism to store edge data independently.
+Unlike vertices, there is no facility to store edge data independently.
 Thus, they must be encapsulated within each vertex's representation.
 Without loss of generality, the edges can be thought of as directed; if
 there's a bidirectional relationship between any two vertices, the edge
@@ -189,9 +195,9 @@ state.)
 The arbitrariness of the state data affords it no transparency when it
 comes to semantics. As such, all data meant for consumption and
 manipulation should be typed in some meaningful way without allowing the
-spectrum of which to spiral out of control:
+gamut of which to spiral out of control:
 
-* Primitive Scalar Types
+* Primitive Types (Scalar)
   * Bottom
   * Textual
   * Numeric
@@ -200,9 +206,12 @@ spectrum of which to spiral out of control:
   * Enumeration (n.b., Boolean is a special case)
   * Binary
 
-* Homogeneous Vector Types
+* Homogeneous Collection Types
   * Simplex (i.e., collection of scalars)
-  * Complex (i.e., collection of state)
+  * Complex (i.e., collection of state, see below)
+
+* Heterogeneous Collection Types
+  * State (i.e., collection of any of the above)
 
 Additional metadata can augment type definitions (e.g., such as
 mutability, default values, optionality, etc.) to provide a rich type
@@ -243,11 +252,73 @@ checks the preconditions, it would also be possible for this to be done
 on the client before a request is even submitted.
 
 In the context of HTTP and the RESTful architecture, the Fielding
-constraint of "Code on Demand"[5] could be used to enhance simple type
+constraint of "Code on Demand"[6] could be used to enhance simple type
 checking into a fully fledged programmatic preconditions contract. (As
 the invariants contract involves indirect state changes, which would be
 actioned by the server, there is no way that this can be enforced by the
-client. However, it can be hinted at via mutability.) It follows that
+client. However, it can be hinted at via mutability.)
+
+*TODO: Security*
+
+### Conditional Representation
+
+A resource's representation is encapsulated in the entity body of the
+response to a `GET` request. From the above discussion, this
+representation will encode the resource's state and the state (or at
+least a reference to) any subordinate collection.
+
+When it comes to state, a resource may comprise many data fields. Only
+few of these might be relevant to any particular enquiry, so it stands
+to reason that a means of limiting the response would be desirable.
+Likewise, for a subordinate collection -- which may vast -- a mechanism
+for filtering these appropriately is necessary.
+
+IRI's provide a query component, appended to the logical address, that
+could be standardised to such ends. Specifically, query components are
+regularly specified as key-value pairs; presuming the resource state is
+ultimately a key-value collection, query keys of `k` (to select state
+keys; cf., SQL's `SELECT` field list) and `v` (to filter state values;
+cf., SQL's `WHERE` clause) can be defined, where appropriate.
+
+The state key query should be a comma delimited list of required keys.
+If no key query is specified, then all keys should be returned. If
+specified keys don't exist, they are simply ignored. For example:
+
+    http://path/to/resource?k=id,name,mail
+
+For resources without a subordinate collection, a filter query should be
+ignored. Otherwise, the query should be specified according to the
+following ABNF[7], inspired by LDAP search strings[8]:
+
+```abnf
+expression  = "(" ( clause / predicate ) ")"
+
+clause      = conjunction / disjunction / negation
+
+conjunction = "and" expression expression
+
+disjunction = "or"  expression expression
+
+negation    = "not" expression
+
+predicate   = key comparator value
+
+comparator  = [ "<" / ">" / "~" ] "="
+            ; lte to, gte to, similar to and equal to
+```
+
+The `key` rule should match with the collection items' respective state
+key; the exact semantics of `value` -- including the possibility for
+wildcards -- and the similarity comparator are server dependant, but
+should be sensible.
+
+For example:
+
+    http://path/to/collection?v=(and(name~=foo)(not(id<=1)))
+
+*TODO: Note on IRI character range / percent encoding*
+
+Next > [hypr: A Hypermedia Type](hypr)
 
 ## References
 
@@ -266,3 +337,19 @@ client. However, it can be hinted at via mutability.) It follows that
 4. Snell, J. (2014)
    [HTTP Link and Unlink Methods](http://tools.ietf.org/id/draft-snell-link-method.txt);
    IETF Internet-Draft
+
+4. Duerst, M. et al (2005)
+   [Internationalized Resource Identifiers (IRIs)](http://tools.ietf.org/rfc/rfc3987.txt);
+   IETF RFC3987
+
+6. Fielding, R. T. (2000)
+   [Architectural Styles and the Design of Network-Based Software Architectures](http://www.ics.uci.edu/~fielding/pubs/dissertation/top.htm);
+   University of California, Urvine; PhD Thesis
+
+7. Crocker, D. *(ed.)* et al (2008)
+   [Augmented BNF for Syntax Specifications: ABNF](http://tools.ietf.org/rfc/rfc5234.txt);
+   IETF RFC5234
+
+8. Smith, M. *(ed.)* et al (2006)
+   [Lightweight Directory Access Protocol (LDAP): String Representation of Search Filters](http://tools.ietf.org/rfc/rfc4515.txt);
+   IETF RFC4515
