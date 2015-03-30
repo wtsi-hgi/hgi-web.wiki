@@ -21,3 +21,10 @@ develop a Procedural-Graph Mapping (PGM, pronounced "pig'em") tool that
 maps an RPC interface over a graph information system?
 
 *TODO*
+
+<!--
+It should also be noted that, presumably, a RESTful API exposes an
+underlying data model from some service and/or persistence layer. A
+priori, this can impose a tight coupling with consequential engineering
+restraints. Thus careful thought ought to be put into any API's design.
+-->

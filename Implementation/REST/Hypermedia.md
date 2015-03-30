@@ -10,8 +10,8 @@
 A true RESTful API must satisfy the Fielding constraints[1], but in
 practice these seem to have imposed a high engineering barrier to entry.
 Anecdotally, this -- with the marketing industry behind it -- could
-partly explain the abuse of the term coming to mean something like "JSON
-(or XML) over HTTP".
+partially explain the abuse of the term coming to mean something like
+"JSON (or XML) over HTTP".
 
 This "quasi-RESTfulness" has been seen as an iterative step towards true
 RESTfulness[2], whereby API developers currently understand the concept
@@ -37,10 +37,10 @@ be one of standardisation.
 
 Whilst any decent developer will care about standardisation, it's clear
 that standards don't materialise from the ether. Furthermore, good
-developers are wont to hack! This, too, is not the root cause.
+developers are wont to hack! This, too, can not be the root cause.
 
-In reality, there appear to be two root causes that could explain the
-hesitance towards true RESTfulness:
+In reality, there appear to be two fundamental issues that could explain
+the hesitance towards true RESTfulness:
 
 1. The traditional RPC model of an API does not cleanly map into a
    RESTful architecture (i.e., what is essentially a database). While
@@ -77,8 +77,8 @@ for the development of a more appropriate form to represent the graph:
 * The data format must have minimal friction against adoption by both
   client *and* server developers. While ultimately consumed by machines,
   human readability is important for a holistic understanding of state.
-  Given the popularity of JSON, this realistically means a
-  JSON-derivative with the barest of augmentation.
+  Given the popularity of JSON, this realistically means a JSON
+  derivative with the barest of augmentation.
 
 * The data format should allow arbitrary linking of any data element,
   with a link relation defining its application semantics, per
@@ -114,8 +114,8 @@ One interesting feature of (X)HTML is that links can be both associated
 with a resource (in the `head` element and `Link` response header) and
 also inline, specific to arbitrary regions within the document (via
 anchors). For the purpose of API state, links specific to the resource
-are clearly necessary (i.e., the vertex edges); anything at a finer
-granularity would be a "nice to have".
+are clearly necessary; anything at a finer granularity would be a "nice
+to have".
 
 Regardless of this, given these actually quite minor failings, it is
 reasonable for a RESTful web API to support HTML output (e.g., if that's
@@ -160,11 +160,12 @@ adoption and interoperability between API deployments and clients.
 
 ### Linked Profiles
 
-Linked profiles[8], via the HTTP `Link` response header, can be used to
-encode semantics out-of-band from the resource. The arbitrariness of
-what is linked -- presuming it is deferencable, which is not a
-requirement of the specification -- gives a huge gamut of augmentation
-that can be applied to any resource.
+Linked profiles[8], via the HTTP `Link` response header, while not a
+hypermedia type can use the same mechanism to encode semantics
+out-of-band from the resource. The arbitrariness of what is linked --
+presuming it is deferencable, which is not a requirement of the
+specification -- gives a huge gamut of augmentation that can be applied
+to any resource.
 
 However, at the same time, this places undue burden on developers to
 either support the consumption of a deferenced profile, as well as
@@ -226,7 +227,7 @@ to human intervention, which therefore makes the effort of curating a
 suitably rich graph structure pointless from the outset.
 
 If the only purpose of a RESTful API is to facilitate fully automatic
-clients, then this is a valid concern. However, presenting vertices to
+clients, then this is a valid concern. However, presenting resources to
 human agents *with* the full gamut of potential interactions and
 relations, abstracting away semantics from presentation, is clearly of
 utility. Moreover, given a client with a sufficiently rich ontology, it
@@ -257,11 +258,11 @@ entry point, could be interpreted as follows:
   `/people/foo`. The client waits for a 2xx status code (e.g., `204 No
   Content`), or otherwise, which is reported back to the user.
 
-The point is, to justify a key design constraint, that link relations
-are a mechanism for encoding application semantics. *How* they are
-interpreted is outside the scope of the API itself. (As link relations
-can be IRIs, one could imagine a link relation repository, that could
-double as a client ontology per the above.)
+The point is that, to justify a key design constraint, while link
+relations are the mechanism for encoding application semantics, *how*
+they are interpreted is outside the scope of the API itself. (As link
+relations can be IRIs, one could imagine a link relation repository,
+that could double as a client ontology per the above.)
 
 As far as representations go, one option would be to draw a line in the
 sand and just pick a hypermedia type that satisfies the most salient
