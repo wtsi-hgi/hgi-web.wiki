@@ -3,7 +3,7 @@
 1. Hypermedia
 2. [Modelling the Graph](REST)
 3. [hypr: A Hypermedia Type](hypr)
-4. [Procedural-Graph Mapping](PGM)
+4. [Procedural-Graph Interface](PGI)
 
 # Hypermedia
 

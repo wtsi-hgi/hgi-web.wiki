@@ -13,7 +13,7 @@ services stack.
     * [Hypermedia](Hypermedia)
     * [Modelling the Graph](REST)
     * [hypr: A Hypermedia Type](hypr)
-    * [Procedural-Graph Mapping](PGM)
+    * [Procedural-Graph Interface](PGI)
   * Frontend
     * [Technology Stack](TechStack)
     * [User Interface Design](UI)
