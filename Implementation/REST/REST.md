@@ -16,6 +16,68 @@ the semantics of HTTP[1,2], which is used as the communications medium.
 
 ## HTTP Semantics
 
+The spectrum of operations one would want to perform on an information
+system are well represented by HTTP methods, the semantics (potency) of
+which are well defined. Of the eight methods delineated in its
+specification, four are particularly relevant:
+
+Method             | Nullipotent | Idempotent | Description
+------------------ | :---------: | :--------: | ------------------------
+`GET` (and `HEAD`) | &#10003;    | n/a        | Retrieve the resource (or just the headers thereof)
+`PUT`              | &#10007;    | &#10003;   | Create or update the resource
+`POST`             | &#10007;    | &#10007;   | Create a subordinate resource
+`DELETE`           | &#10007;    | &#10003;   | Delete the resource
+
+n.b., `POST` is defined per [1], rather than with its updated,
+overloaded form from [2].
+
+In addition to these, the `PATCH`[3], `LINK` and `UNLINK`[4] extensions
+*may* also prove useful. `PATCH` particularly would facilitate updates
+by diff, reducing network usage against resources with larger states. It
+is unclear how useful `LINK` and `UNLINK` would be in the context of a
+client outside of schema definition.
+
+Moreover, the semantics of HTTP response status codes are, again, both
+well defined and sufficiently variegated to provide useful feedback on
+the outcome of any transaction.
+
+### A Note on `OPTIONS`
+
+An `OPTIONS` request on a resource is, if supported, meant to return a
+response that includes an `Allow` header, listing the supported HTTP
+methods of that resource. The HTTP specification also affords the
+possibility of a non-trivial entity body.
+
+It is sometimes discussed that this body could be used to provide
+additional information that is relevant to the resource's options (e.g.,
+resource schema, such that `POST` requests can be correctly formed).
+Indeed, this appears to be the perfect channel to represent such
+information.
+
+However, there is a problem.
+
+The HTTP specification expressly forbids caching of `OPTIONS` responses.
+This is a deal breaker as it implies that, using the method in the way
+described here, would incur at least two HTTP requests for every
+resource. Pipelining *may* mitigate that, providing it's supported, but
+shouldn't be relied upon. Moreover, there is real potential for the
+`OPTIONS` body to be simply stripped out by any interposing proxy
+servers.
+
+While a frustrating state of affairs, the lack of caching is justified:
+
+* The values of the `Allow` header on a resource could easily change
+  without warning.
+
+* Including a body in the `OPTIONS` response muddies the water with
+  respect to the representation of a resource: It is seen as a "side
+  channel", against a resource's true representation, which should not
+  be supported.
+
+Indeed, the implication from the HTTP working group is that `OPTIONS`
+only persists for backwards compatibility. The `Allow` header still has
+currency, but can be included from any type of request.
+
 ### ACID
 
 HTTP is a stateless protocol, thus requests on resources are
@@ -50,42 +112,6 @@ Clearly providing an ACID guarantee is within the remit of the model,
 albeit delegated largely to the server rather than at a protocol level.
 That said, HTTP's semantics do provide significant assistance in
 achieving this aim.
-
-### A Note on `OPTIONS`
-
-An `OPTIONS` request on a resource is, if supported, meant to return a
-response that includes an `Allow` header, listing the supported HTTP
-methods of that resource. The HTTP specification also affords the
-possibility of a non-trivial body.
-
-It is sometimes discussed that this body could be used to provide
-additional information that is relevant to the resource's options (e.g.,
-resource schema, such that `POST` requests can be correctly formed).
-Indeed, this appears to be the perfect channel to represent such
-information.
-
-However, there is a problem.
-
-The HTTP specification expressly forbids caching of `OPTIONS` responses.
-This is a deal breaker as it implies that, using the method in the way
-described above, would incur at least two HTTP requests for every
-resource. Pipelining *may* mitigate that, providing it's supported, but
-shouldn't be relied upon. Moreover, there is real potential for the
-`OPTIONS` body to be simply stripped out by any interposing proxy
-servers.
-
-While a frustrating state of affairs, the lack of caching is justified:
-
-* The values of the `Allow` header on a resource could easily change
-  without warning.
-
-* Including a body in the `OPTIONS` response muddies the water with
-  respect to the representation of a resource: It is seen as a "side
-  channel", against a resource's true representation, which should not
-  be supported.
-
-Indeed, the implication from the HTTP working group is that `OPTIONS`
-only still exists for backwards compatibility.
 
 ## The Graph
 
@@ -225,9 +251,18 @@ client. However, it can be hinted at via mutability.) It follows that
 
 ## References
 
-1. Fielding, R. et al (1999) [RFC2616 - Hypertext Transfer Protocol --
-   HTTP/1.1](http://tools.ietf.org/rfc/rfc2616.txt); IETF RFC
+1. Fielding, R. et al (1999)
+   [Hypertext Transfer Protocol -- HTTP/1.1](http://tools.ietf.org/rfc/rfc2616.txt);
+   IETF RFC2616
 
-2. Fielding, R. et al *(eds.)* (2014) [RFC7231 - Hypertext Transfer
-   Protocol (HTTP/1.1): Semantics and Content](http://tools.ietf.org/rfc/rfc7231.txt);
-   IETF RFC
+2. Fielding, R. et al *(eds.)* (2014)
+   [Hypertext Transfer Protocol (HTTP/1.1): Semantics and Content](http://tools.ietf.org/rfc/rfc7231.txt);
+   IETF RFC7231
+
+3. Dusseault, L. et al (2010)
+   [PATCH Method for HTTP](http://tools.ietf.org/rfc/rfc5789.txt);
+   IETF RFC5789
+
+4. Snell, J. (2014)
+   [HTTP Link and Unlink Methods](http://tools.ietf.org/id/draft-snell-link-method.txt);
+   IETF Internet-Draft
