@@ -184,7 +184,7 @@ and as a means for symbolic linking. What's important to infer is that
 the relationship an edge represents between two vertices must be encoded
 with its means of reference.
 
-### State, Integrity and Manipulation
+### State and Integrity
 
 Each vertex can contain arbitrary state data. Whether this is static or
 dynamically generated is irrelevant. If a vertex is the parent of a
@@ -192,9 +192,9 @@ collection, then that collection -- in terms of its metadata -- is
 considered to be part of said vertex's state. A vertex's edges are not
 considered to be part of its state, however it may be true that edges
 are derived from state (and vice versa). As such, stateless vertices are
-effectively redundant, so needn't be representable. (If a use case for a
-truly stateless vertex arises, it can always be represented with vacuous
-state.)
+effectively redundant, so needn't necessarily be representable. (If a
+use case for a truly stateless vertex arises, it can always be
+represented with vacuous state.)
 
 The arbitrariness of the state data affords it no transparency when it
 comes to semantics. As such, all data meant for consumption and
@@ -209,7 +209,7 @@ control:
   * Temporal
   * Logical (i.e., Boolean)
   * Enumeration (n.b., Boolean is a special case)
-  * Binary
+  * Raw (i.e., binary)
 
 * Homogeneous Collection Types
   * Simplex (i.e., collection of scalars)

@@ -293,48 +293,48 @@ Next > [Modelling the Graph](REST)
 
 ## References
 
-1. Fielding, R. T. (2000)
-   [Architectural Styles and the Design of Network-Based Software Architectures](http://www.ics.uci.edu/~fielding/pubs/dissertation/top.htm);
-   University of California, Urvine; PhD Thesis
+1.  Fielding, R. T. (2000)
+    [Architectural Styles and the Design of Network-Based Software Architectures](http://www.ics.uci.edu/~fielding/pubs/dissertation/top.htm);
+    University of California, Urvine; PhD Thesis
 
-2. Fowler, M. (2010), based on Richardson, L. (2008)
-   [Richardson Maturity Model](http://martinfowler.com/articles/richardsonMaturityModel.html)
+2.  Fowler, M. (2010), based on Richardson, L. (2008)
+    [Richardson Maturity Model](http://martinfowler.com/articles/richardsonMaturityModel.html)
 
-3. Nottingham, M. et al *(eds.)* (Retr. 2015)
-   [Link Relations](http://www.iana.org/assignments/link-relations/link-relations.xhtml);
-   IANA Registry
+3.  Nottingham, M. et al *(eds.)* (Retr. 2015)
+    [Link Relations](http://www.iana.org/assignments/link-relations/link-relations.xhtml);
+    IANA Registry
 
-4. Nottingham, M. (2010)
-   [Web Linking](http://tools.ietf.org/rfc/rfc5988.txt);
-   IETF RFC5988
+4.  Nottingham, M. (2010)
+    [Web Linking](http://tools.ietf.org/rfc/rfc5988.txt);
+    IETF RFC5988
 
-5. DeRose, S. et al *(eds.)* (2001)
-   [XML Linking Language (XLink) Version 1.0](http://www.w3.org/TR/xlink/);
-   W3C Recommendation
+5.  DeRose, S. et al *(eds.)* (2001)
+    [XML Linking Language (XLink) Version 1.0](http://www.w3.org/TR/xlink/);
+    W3C Recommendation
 
-6. Kelly, M. (2013)
-   [HAL - Hypertext Application Language](http://stateless.co/hal_specification.html)
+6.  Kelly, M. (2013)
+    [HAL - Hypertext Application Language](http://stateless.co/hal_specification.html)
 
-7. Wiber, K. (2014)
-   [Siren: A Hypermedia Specification for Representing Entities](https://github.com/kevinswiber/siren)
+7.  Wiber, K. (2014)
+    [Siren: A Hypermedia Specification for Representing Entities](https://github.com/kevinswiber/siren)
 
-8. Wilde, E. (2013)
-   [The 'profile' Link Relation Type](http://tools.ietf.org/rfc/rfc6906.txt);
-   IETF RFC6906
+8.  Wilde, E. (2013)
+    [The 'profile' Link Relation Type](http://tools.ietf.org/rfc/rfc6906.txt);
+    IETF RFC6906
 
-9. Amundsen, M. et al (2015)
-   [Application-Level Profile Semantics (ALPS)](https://tools.ietf.org/id/draft-amundsen-richardson-foster-alps.txt);
-   IETF Internet-Draft
+9.  Amundsen, M. et al (2015)
+    [Application-Level Profile Semantics (ALPS)](https://tools.ietf.org/id/draft-amundsen-richardson-foster-alps.txt);
+    IETF Internet-Draft
 
 10. Sporny, M. et al (2014)
-   [JSON-LD 1.0](http://www.w3.org/TR/json-ld/);
-   W3C Recommendation
+    [JSON-LD 1.0](http://www.w3.org/TR/json-ld/);
+    W3C Recommendation
 
 11. Lathaler, M. (2013)
-   [Hydra: Hypermedia-Driven Web APIs](http://www.markus-lanthaler.com/hydra/)
+    [Hydra: Hypermedia-Driven Web APIs](http://www.markus-lanthaler.com/hydra/)
 
 12. Klabnik, S. et al *(eds.)* (2013)
-   [JSON API](http://jsonapi.org/)
+    [JSON API](http://jsonapi.org/)
 
 13. Amundsen, M. (2013)
-   [Collection+JSON - Hypermedia Type](http://amundsen.com/media-types/collection/)
+    [Collection+JSON - Hypermedia Type](http://amundsen.com/media-types/collection/)
