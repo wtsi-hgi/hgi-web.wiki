@@ -35,7 +35,8 @@ In addition to these, the `PATCH`[3], `LINK` and `UNLINK`[4] extensions
 *may* also prove useful. `PATCH` particularly would facilitate updates
 by diff, reducing network usage against resources with larger states. It
 is unclear how useful `LINK` and `UNLINK` would be in the context of a
-client outside of schema definition.
+client outside of schema definition (the realm of privileged clients
+only).
 
 Moreover, the semantics of HTTP response status codes are, again, both
 well defined and sufficiently variegated to provide useful feedback on
@@ -89,7 +90,7 @@ Isolation and Durability.
   committed. Unlike some traditional DBMSes, HTTP request-response
   cycles cannot be grouped into a larger commit at the protocol level
   and so are already atomic in that sense. It would be the server's job
-  to ensure true atomicity.
+  to ensure true atomicity with regards to its persistence layer.
 
 * *Consistency* ensures state transitions are valid. This is not
   expressible at the protocol level, but scope exists for such
@@ -113,9 +114,12 @@ albeit delegated largely to the server rather than at a protocol level.
 That said, HTTP's semantics do provide significant assistance in
 achieving this aim.
 
-### Caching
-
-*TODO*
+Note that HTTP's caching mechanism, while potentially improving
+performance by reducing network usage, should be used carefully to avoid
+any departure from data consistency. Temporal cache validators may not
+provide the necessary resolution on high-throughput resources; on the
+other hand, an ETag cache validator is more complex to implement and
+intensive to run.
 
 ## The Graph
 
@@ -194,8 +198,9 @@ state.)
 
 The arbitrariness of the state data affords it no transparency when it
 comes to semantics. As such, all data meant for consumption and
-manipulation should be typed in some meaningful way without allowing the
-gamut of which to spiral out of control:
+manipulation should be typed in some meaningful way -- which implies a
+key-value store -- without allowing the range of which to spiral out of
+control:
 
 * Primitive Types (Scalar)
   * Bottom
@@ -258,7 +263,9 @@ the invariants contract involves indirect state changes, which would be
 actioned by the server, there is no way that this can be enforced by the
 client. However, it can be hinted at via mutability.)
 
-*TODO: Security*
+**Security Advisory** Clients *should not* execute code from untrusted
+sources. All trusted code ought to be pure (i.e., no side effects) or at
+least run in a sandboxed environment.
 
 ### Conditional Representation
 
@@ -275,10 +282,10 @@ for filtering these appropriately is necessary.
 
 IRI's provide a query component, appended to the logical address, that
 could be standardised to such ends. Specifically, query components are
-regularly specified as key-value pairs; presuming the resource state is
-ultimately a key-value collection, query keys of `k` (to select state
-keys; cf., SQL's `SELECT` field list) and `v` (to filter state values;
-cf., SQL's `WHERE` clause) can be defined, where appropriate.
+conventionally specified as key-value pairs; presuming the resource
+state is ultimately a key-value collection, query keys of `k` (to select
+state keys; cf., SQL's `SELECT` field list) and `v` (to filter state
+values; cf., SQL's `WHERE` clause) can be defined, where appropriate.
 
 The state key query should be a comma delimited list of required keys.
 If no key query is specified, then all keys should be returned. If
@@ -286,9 +293,12 @@ specified keys don't exist, they are simply ignored. For example:
 
     http://path/to/resource?k=id,name,mail
 
-For resources without a subordinate collection, a filter query should be
+When a resource has a subordinate collection, then the key query should
+also descend into that collection.
+
+For resources without a subordinate collection, a value query should be
 ignored. Otherwise, the query should be specified according to the
-following ABNF[7], inspired by LDAP search strings[8]:
+following nominal ABNF[7], inspired by LDAP search strings[8]:
 
 ```abnf
 expression  = "(" ( clause / predicate ) ")"
@@ -307,16 +317,29 @@ comparator  = [ "<" / ">" / "~" ] "="
             ; lte to, gte to, similar to and equal to
 ```
 
-The `key` rule should match with the collection items' respective state
-key; the exact semantics of `value` -- including the possibility for
-wildcards -- and the similarity comparator are server dependant, but
-should be sensible.
+The `key` rule should be matched with the collection items' respective
+state key; the exact semantics of `value` -- type coercion, case
+sensitivity, wildcards, escaping, etc. -- and the similarity comparator
+are server dependant, but should be sensible. Value queries should only
+apply to the immediate collection, rather than being recursive.
 
 For example:
 
     http://path/to/collection?v=(and(name~=foo)(not(id<=1)))
 
-*TODO: Note on IRI character range / percent encoding*
+Clearly both key and value queries can be applied simultaneously, where
+the value query applies to resource state holistically (regardless of it
+being potentially masked by a key query):
+
+    .../people?k=name,mail&v=(or(dept=hr)(dept=finance))
+
+If the query component contains multiple key or value queries, then the
+last (furthest to the right) should be used.
+
+Note that the IRI query component can only contain a certain range of
+characters, which is further restricted by the conventions of
+subcomponents (hence `and`, rather than LDAP's `&`). Characters outside
+of this range must be percent encoded.
 
 Next > [hypr: A Hypermedia Type](hypr)
 

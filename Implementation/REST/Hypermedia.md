@@ -102,7 +102,7 @@ It only really falls down in two respects:
 
 1. Only the `GET` and `POST` protocol semantics, between resources, can
    be encoded. This is rather limited and has led to an overloading of
-   the `POST` method.
+   the `POST` method in practice.
 
 2. HTML comes with a lot of unnecessary baggage that isn't required by
    an API, but is eminently useful for human-readable hypermedia (its
@@ -147,7 +147,7 @@ the head resource.
 
 Siren[7] takes a more involved approach than HAL, by encoding both links
 and actions that can be performed against a resource. In a sense, it
-mirrors HTML, with an emphasis on data and relationships, rather than
+mirrors HTML, with its emphasis on data and relationships, rather than
 human readable text.
 
 Importantly, arbitrary protocol semantics (unlike HTML's restriction to
@@ -168,7 +168,7 @@ specification -- gives a huge gamut of augmentation that can be applied
 to any resource.
 
 However, at the same time, this places undue burden on developers to
-either support the consumption of a deferenced profile, as well as
+either support the consumption of a referenced profile, as well as
 curating a repository of such profiles, or by hardcoding the semantics
 implied by such links.
 
@@ -228,7 +228,7 @@ suitably rich graph structure pointless from the outset.
 
 If the only purpose of a RESTful API is to facilitate fully automatic
 clients, then this is a valid concern. However, presenting resources to
-human agents *with* the full gamut of potential interactions and
+human agents *with* the full spectrum of potential interactions and
 relations, abstracting away semantics from presentation, is clearly of
 utility. Moreover, given a client with a sufficiently rich ontology, it
 wouldn't be impossible for it to judiciously explore a given graph with
