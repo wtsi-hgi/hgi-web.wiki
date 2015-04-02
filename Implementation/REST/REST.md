@@ -277,8 +277,8 @@ least a reference to) any subordinate collection.
 When it comes to state, a resource may comprise many data fields. Only
 few of these might be relevant to any particular enquiry, so it stands
 to reason that a means of limiting the response would be desirable.
-Likewise, for a subordinate collection -- which may vast -- a mechanism
-for filtering these appropriately is necessary.
+Likewise, for a subordinate collection -- which may be vast -- a
+mechanism for filtering these appropriately is necessary.
 
 IRI's provide a query component, appended to the logical address, that
 could be standardised to such ends. Specifically, query components are

@@ -35,37 +35,173 @@ the IANA, initially using the media type `application/vnd.hypr`.
 
 ## General Structure
 
-Links
-  [rel: iri]
-State
-  [Data
-    type
-    value
-  ]
-    Type
-    Value
-  Collection
-    Type
-    [Vertex]
+The general structure of a hypr document will be to bisect a vertex's
+representation into its edges and state. Edges are defined simply as
+key-value pairs, where the key denotes the link relation associated with
+IRI(s) as values. Likewise, state is a key-value store which comes with
+optional type definitions and semantics for linking.
 
-Vertex
-  Links
-  State
-    [ Type Data | Vertex ]
+Throughout the following definitions, ABNF[4] will be used to describe
+the grammar. Such definitions are not to be taken strictly, in the sense
+of whitespace invariance, character literals and undefined implications
+or derivations from host grammars (these are described within angle
+brackets).
 
+For the purposes of linking, IRIs are assumed and URI templates[5] --
+lifted on to IRIs -- are employed to denote parameterised edges. For
+convention's sake, these are defined as follows:
 
-  state
-    blah: (type=... data=...)
-    foo:  (links=() state=(...))
+```abnf
+json-iri          = <JSON serialised IRI string>
 
+json-iri-template = <JSON serialised IRI template string>
+```
 
-order
-  customer
-  items  ...
+Thus we have the following general structure:
+
+```abnf
+vertex = "{" edges [ "," state ] "}"
+```
+
+Note that state can be omitted for the sake of providing a minimal
+representation for symlinking.
+
+### Edges
+
+A vertex must have at least a loop (link to self). Otherwise, edges may
+be arbitrary. Although, as discussed later, some link relations have
+semantic meaning within hypr documents:
+
+```abnf
+edges      = DQUOTE edge-id DQUOTE ":" edge-hash
+
+edge-id    = "links"
+
+edge-hash  = "{"
+               self-link 
+               *( "," state-link )
+               [ "," colln-link ]
+               *( "," rel-link )
+             "}"
+
+self-link  = DQUOTE "self" DQUOTE ":" json-iri
+
+state-link = DQUOTE state-key DQUOTE ":" json-iri
+
+state-ley  = <JSON key matching state key>
+
+colln-link = DQUOTE colln-key DQUOTE ":" json-iri-template
+
+colln-key  = <JSON key matching state's collection key>
+
+rel-link   = DQUOTE relation DQUOTE ":"
+             ( json-iri / "[" json-iri 0*( "," json-iri ) "]" )
+
+relation   = <JSON hash key>
+```
+
+Note that while we refer to vertices' edges at a technical level, the
+format calls them "links" for familiarity's sake.
+
+When a vertex's loop differs from the request IRI, this should indicate
+a symbolic link to the server. How the server responds to this
+inconsistency is implementation dependant, however ultimately the
+representation response should be that of the loop IRI. This can be done
+via an HTTP `302 Found` redirect, or by simply supplanting the terminal
+vertex's representation in the same hop. Any state data or non-loops in
+a symlink vertex should be ignored.
+
+Otherwise, there are three classes of relation-IRI pair:
+
+* State links are associated by their relation name with arbitrary keys
+  within the vertex's state. This allows arbitrary linking of state
+  elements.
+
+* A vertex may have at most one collection associated with it. This is
+  defined both as a link relation and matching state element, by key.
+  This differs from the above in that the IRI must be templated and,
+  providing the collection is mutable, infers the locus of `POST`.
+
+* Beyond these, arbitrary pairs can be defined, with the restriction on
+  a single IRI per relation lifted. Note, however, that there are three
+  reserved relations, discussed later: `docs`, `view` and `contract`.
+  Otherwise, how relations are to be interpreted is application
+  dependant.
+
+Note, for the latter, multiple edges under a particular link relation
+ought to be unique. This isn't mandated by the specification, but should
+be enforced by any implementation.
+
+### State
+
+Vertex state is represented as a key-value store. At its simplest, keys
+are just associated with values. However, a variety of type level
+annotations can be augmented to enforce stronger guarantees.
+
+```abnf
+state        = DQUOTE state-id DQUOTE ":" state-hash
+
+state-id     = "state"
+
+state-hash   = "{" element 0*( "," element ) "}"
+
+element      = DQUOTE state-key DQUOTE ":" element-data
+
+state-key    = <JSON hash key>
+
+element-data = "{"
+                 DQUOTE "value" DQUOTE ":" json-value
+                 [ "," type-def ]
+               "}"
+
+json-value   = <Any valid JSON>
+```
+
+Note that the entire state section is optional, but if it exists, it
+must contain at least one element. (That is, an empty JSON object is not
+valid state.)
+
+An element's value can be arbitrary, but should always match its type
+(if present). A state element without a type definition should be
+considered immutable and inherit its type from its JSON primitive type.
+This is clearly limiting, but allowed. (No syntactic sugar is defined to
+collapse the value directly against its parent key; this is so all state
+elements have a transparent interface.)
+
+If there is a collection element -- i.e., where the state key matches a
+link relation with a templated IRI -- then its value must be a
+(potentially empty) JSON array of valid/existing entities per its
+template. For example:
+
+```json
+{
+  "links": {
+    "self":       "/people",
+    "collection": "/people/{id}"
+  },
+  "state": {
+    "collection": {
+      "value": ["foo", "bar", "quux"]
+    }
+  }
+}
+```
+
+Here `collection` has been chosen as the collection element key, however
+it can be arbitrary and should be chosen to avoid collisions with other
+state elements while, ideally, remaining meaningful.
+
+Thus collections are minimally embedded into vertices, insofar as only
+enough information is present to be able to dereference (and, discussed
+later, create) items.
+
+#### Type Definitions
 
 *TODO*
 
-### Type Definitions
+```abnf
+
+```
 
 JSON provides only a handful of primitive types: null, strings, numbers
 and Booleans; with syntax for arrays (indexed collections) and objects
@@ -83,11 +219,12 @@ Logical     | `bool`         |
 Enumeration | obj            |
 Raw         | `text`         | content type + encoding
 
-### Serialisation
+<!--
+fallback value
+reference type (i.e., by IRI)
+-->
 
-*TODO*
-
-## Programmatic Contracts
+### Programmatic Contracts
 
 Programmatic precondition contracts can be specified on each vertex by
 using the `contract` link relation and supplying the IRI(s) to the code
@@ -159,6 +296,7 @@ module.exports = function(state, callback) {
     }
   }
 
+  // Return
   callback(passed ? null : err, passed);
 };
 ```
@@ -170,7 +308,7 @@ appropriate, providing it can specify the necessary fidelity (e.g.,
 CommonJS modules). In the event that such information cannot be
 conveyed, service implementers must document their conventions.
 
-## Human Consumption
+### Human Consumption
 
 Of course, while self-describing data -- as far as machines are
 concerned -- is the aim, in the context of an API there is some
@@ -197,6 +335,63 @@ be considered optional and the client is free to ignore them.
 (n.b., These links are to be encoded into the representation, rather
 than using the `Link` response header, for the sake of encapsulation,
 should it be taken out of the context of HTTP.)
+
+## Examples
+
+Minimal:
+
+```json
+{
+  "links": {
+    "self": "/"
+  }
+}
+```
+
+Simple state, with linked data:
+
+```json
+{
+  "links": {
+    "self":    "/people/foo",
+    "manager": "/people/bar"
+  },
+  "state": {
+    "name":    "Joe Bloggs",
+    "mail":    "j.bloggs@example.com",
+    "manager": "President Business"
+  }
+}
+```
+
+Typed state:
+*TODO*
+
+```json
+{
+  "links": {
+    "self": XXX
+  },
+  "state": {
+    XXX
+  }
+}
+```
+
+Typed collection, with documentation and subordinate contract:
+*TODO*
+
+```json
+{
+  "links": {
+    "self": XXX,
+    "docs": XXX
+  },
+  "state": {
+    XXX
+  }
+}
+```
 
 ## Acknowledgements
 
@@ -225,11 +420,11 @@ Next > [Procedural-Graph Interface](PGI)
     [The JavaScript Object Notation (JSON) Data Interchange Format](http://tools.ietf.org/rfc/rfc7159.txt);
     IETF RFC7159
 
-XX. Crocker, D. *(ed.)* et al (2008)
+4.  Crocker, D. *(ed.)* et al (2008)
     [Augmented BNF for Syntax Specifications: ABNF](http://tools.ietf.org/rfc/rfc5234.txt);
     IETF RFC5234
 
-XX. Gregorio, J. et al (2012)
+5.  Gregorio, J. et al (2012)
     [URI Template](http://tools.ietf.org/rfc/rfc6570.txt);
     IETF RFC6570
 
@@ -239,6 +434,9 @@ XX. Amundsen, M. (2013)
 XX. Richardson, L. et al (2013)
     RESTful Web APIs;
     Sebastopol, CA: O'Reilly
+
+
+### OLD STUFF ###
 
 #### Hypermedia Type
 
@@ -292,19 +490,6 @@ state-hash = "{" kv-pair 0*( "," kv-pair ) "}"
 kv-pair    = DQUOTE key DQUOTE ":" json-value
 ```
 
-For the sake of brevity, the following rules should be understood as
-meaning:
-
-* `json-iri` is the JSON[16] serialisation of an `iri` string, an
-  internationalised resource identifier[15];
-
-* `relation` is the link relation type, per RFC5988, and can be
-  associated with a single IRI or a non-empty array of IRIs;
-
-* `key` is a valid JSON object key, noting that `self` is taken and
-  `view` and `docs` are reserved words (see later);
-
-* `json-value` is any valid JSON.
 
 Furthermore, the following is to be noted:
 
@@ -314,216 +499,6 @@ Furthermore, the following is to be noted:
   mirror their top-level representation, but there is no compunction for
   completeness. For example, a collection could -- and probably should
   -- contain summarised representations.)
-
-* Edges are encoded as a JSON object of key-value pairs, where the key
-  represents the link relation and the value(s) the IRI(s). All
-  vertices, at either the top or sub-levels, must have at least a `self`
-  relation.
-
-* Multiple edges under a particular link relation ought to be unique.
-  This isn't mandated by the specification, but should be enforced by
-  any implementation.
-
-* State is optional, but otherwise should be an array (as discussed) or
-  a hash of at least one key-value pair. (An empty JSON object is not
-  valid state, but in this case the state can simply be omitted
-  entirely. An empty array *is* valid state, representing an empty
-  collection.)
-
-* One could argue that the top/sub-level state distinction made here is
-  similar to that of HAL, which was suggested as being unbalanced.
-  However, in this model, the distinction has semantic value insofar as
-  it necessarily and sufficiently demarcates a collection, where the
-  top-level *is* more relevant than its children.
-
-* This model has been designed specifically as a JSON serialisation. In
-  principle, there's little stopping an XML equivalent save the lack of
-  motivation for doing so, as discussed.
-
-##### Examples
-
-Minimal:
-  
-```json
-{
-  "links": {
-    "self": "/"
-  }
-}
-```
-
-Simple state:
-
-```json
-{
-  "links": {
-    "self":    "/people/foo",
-    "manager": "/people/bar"
-  },
-  "state": {
-    "name": "Joe Bloggs",
-    "mail": "j.bloggs@example.com"
-  }
-}
-```
-
-Collection:
-
-```json
-{
-  "links": {
-    "self": "/people"
-  },
-  "state": [
-    {
-      "links": {
-        "self": "/people/foo"
-      },
-      "state": {
-        "name": "Joe Bloggs"
-      },
-    },
-    {
-      "links": {
-        "self": "/people/bar"
-      },
-      "state": {
-        "name": "President Business"
-      }
-    }
-  ]
-}
-```
-
-Recursive state:
-
-```json
-{
-  "links": {
-    "self": "/orders"
-  },
-  "state": [
-    {
-      "links": {
-        "self": "/orders/1234"
-      },
-      "state": [
-        {
-          "links": {
-            "self": "/products/foo"
-          },
-          "state": {
-            "product": "Foo 3000",
-            "cost":    100
-          }
-        },
-        {
-          "links": {
-            "self": "/products/bar"
-          },
-          "state": {
-            "product": "Pro Bar",
-            "cost":    25
-          }
-        },
-        {
-          "links": {
-            "self": "/products/quux"
-          },
-          "state": {
-            "product": "Super Quux",
-            "cost":    4999
-          }
-        }
-      ]
-    }
-  ]
-}
-```
-
-It's worth noting that while recursive state is supported, it is
-unlikely to be regularly employed productively as it doesn't reflect
-many real world use-cases. It could be useful, for example, when
-representing a "stateful" collection (i.e., where a collection has
-non-trivial top-level state):
-
-```json
-{
-  "links": {
-    "self": "/person/foo"
-  },
-  "state": [
-    {
-      "links": {
-        "self": "/person/foo#self",
-        "children": [
-          "/person/bar",
-          "/person/quux"
-        ]
-      },
-      "state": {
-        "name":     "Joe Bloggs",
-        "children": ["bar", "quux"]
-      }
-    },
-    {
-      "links": {
-        "self": "/person/foo#children"
-      },
-      "state": [
-        {
-          "links": {
-            "self":   "/person/bar",
-            "parent": "/person/foo"
-          }
-        },
-        {
-          "links": {
-            "self":   "/person/quux",
-            "parent": "/person/foo"
-          }
-        }
-      ]
-    }
-  ]
-}
-```
-
-This is admittedly messy and something of a shortcoming, insofar as this
-specification is concerned. In reality, a stateful collection isn't
-really a collection at all; it, like in the above example, is a genuine
-entity that happens to include a one-to-many relationship. *If* it is
-necessary to fully expand that relationship -- which seems unlikely --
-it would be better to embed it within the top-level state:
-
-```json
-{
-  "links": {
-    "self": "/person/foo",
-    "children": [
-      "/person/bar",
-      "/person/quux"
-    ]
-  },
-  "state": {
-    "name":     "Joe Bloggs",
-    "children": [
-      {
-        "links": {
-          "self":   "/person/bar",
-          "parent": "/person/foo"
-        }
-      },
-      {
-        "links": {
-          "self":   "/person/quux",
-          "parent": "/person/foo"
-        }
-      }
-    ]
-  }
-}
-```
 
 #### Protocol Semantics
 
