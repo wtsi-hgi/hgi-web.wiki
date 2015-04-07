@@ -73,43 +73,44 @@ be arbitrary. Although, as discussed later, some link relations have
 semantic meaning within hypr documents:
 
 ```abnf
-edges      = DQUOTE edge-id DQUOTE ":" edge-hash
+edges           = DQUOTE edge-id DQUOTE ":" edge-hash
 
-edge-id    = "links"
+edge-id         = "links"
 
-edge-hash  = "{"
-               self-link 
-               *( "," state-link )
-               [ "," colln-link ]
-               *( "," rel-link )
-             "}"
+edge-hash       = "{"
+                    self-link 
+                    *( "," state-link )
+                    [ "," collection-link ]
+                    *( "," rel-link )
+                  "}"
 
-self-link  = DQUOTE "self" DQUOTE ":" json-iri
+self-link       = DQUOTE "self" DQUOTE ":" json-iri
 
-state-link = DQUOTE state-key DQUOTE ":" json-iri
+state-link      = DQUOTE state-key DQUOTE ":" json-iri
 
-state-ley  = <JSON key matching state key>
+state-ley       = <JSON key matching state key>
 
-colln-link = DQUOTE colln-key DQUOTE ":" json-iri-template
+collection-link = DQUOTE collection-key DQUOTE ":" json-iri-template
 
-colln-key  = <JSON key matching state's collection key>
+collection-key  = <JSON key matching state's collection key>
 
-rel-link   = DQUOTE relation DQUOTE ":"
-             ( json-iri / "[" json-iri 0*( "," json-iri ) "]" )
+rel-link        = DQUOTE relation DQUOTE ":"
+                  ( json-iri / "[" json-iri 0*( "," json-iri ) "]" )
 
-relation   = <JSON hash key>
+relation        = <JSON hash key>
 ```
 
 Note that while we refer to vertices' edges at a technical level, the
 format calls them "links" for familiarity's sake.
 
 When a vertex's loop differs from the request IRI, this should indicate
-a symbolic link to the server. How the server responds to this
-inconsistency is implementation dependant, however ultimately the
-representation response should be that of the loop IRI. This can be done
-via an HTTP `302 Found` redirect, or by simply supplanting the terminal
-vertex's representation in the same hop. Any state data or non-loops in
-a symlink vertex should be ignored.
+a symbolic link. This ought to be picked up by the server, before
+reaching the client. How it responds to this inconsistency is
+implementation dependant, however ultimately the representation response
+should be that of the loop IRI. This can be done via an HTTP `302 Found`
+redirect, or by simply supplanting the terminal vertex's representation
+in the same hop. Any state data or non-loops in a symlink vertex should
+be ignored.
 
 Otherwise, there are three classes of relation-IRI pair:
 
@@ -171,7 +172,7 @@ elements have a transparent interface.)
 If there is a collection element -- i.e., where the state key matches a
 link relation with a templated IRI -- then its value must be a
 (potentially empty) JSON array of valid/existing entities per its
-template. For example:
+template key. For example:
 
 ```json
 {
@@ -193,36 +194,170 @@ state elements while, ideally, remaining meaningful.
 
 Thus collections are minimally embedded into vertices, insofar as only
 enough information is present to be able to dereference (and, discussed
-later, create) items.
+later, create) items. Additionally, it is thus clearly inapplicable for
+key queries to descend into collections; however, the presence of a
+collection should be transparent to the query (i.e., it is always
+present in the representation).
 
 #### Type Definitions
 
-*TODO*
+JSON only admits a handful of primitive types: null, Unicode strings
+(usually encoded in UTF-8, but this is not a requirement), numbers
+(double precision floating point) and Booleans; with syntax for arrays
+(indexed collections) and objects (hashed collections). To meet the
+complexity of our typing system, we must therefore overload what we have
+by subtyping/parameterising wherever necessary:
+
+Primitive   | JSON Primitive | Subtype
+----------- | -------------- | -----------------------------------------
+Bottom      | Null           | 
+Textual     | String         | (Pattern; IRI; E-Mail)
+Numeric     | Number         | (Set; Range)
+Temporal    | String         | Date-Time
+Logical     | Boolean        |
+Enumeration | Collection     |
+Raw         | String         | Media Type
+
+Note that parenthetical subtypes are considered optional enhancements;
+for example, a string could come with a regular expression. Furthermore,
+enumerations can be represented as either an array or an object; the
+latter's key-value model affording greater fidelity.
+
+Thus two fields are required to represent type efficiently: `type` and
+`subtype`. The former is limited to JSON primitives: `null`, `text` (for
+strings), `number` and `bool`. An optional dependent subtype can also be
+specified:
+
+* Textual subtypes:
+  * Temporal data as `datetime`, per ISO 8601[6].
+  * Raw data as its IANA media type (note that types that admit binary
+    data must base64 encode their values), per [7].
+  * Additionally, a regular expression can be used as a subtype to
+    specify pattern validation, prepended with a slash character. (The
+    regexp engine is implementation dependent.) Predefined patterns
+    `iri` and `email` are also defined for IRIs[8] and e-mail
+    addresses[9], respectively.
+
+* Numeric subtypes:
+  * Sets can be specified as `int` or `float`. 
+  * Ranges can be specified using open, half-open or closed interval
+    notation; `Inf` and `-Inf` can be used to denote extremities.
+  * Stepping can also be specified with a range by appending it after a
+    slash character.
+
+The following serve to illustrate various examples:
+
+Plain text:
+
+    type:    text
+
+PNG image:
+
+    type:    text
+    subtype: image/png
+
+IRI:
+
+    type:    text
+    subtype: iri
+
+Integers:
+
+    type:    number
+    subtype: int
+
+Even numbers between 0 and 10 (inclusive):
+
+    type:    number
+    subtype: int[0,10]/2
+
+Odd numbers:
+
+    type:    number
+    subtype: int[1,Inf)/2
+
+Tenths from 0 up to 1:
+
+    type:    number
+    subtype: float[0,1)/0.1
+
+Gaussian integers [for example's sake, only!]:
+
+    type:    text
+    subtype: /^(0|(-?[1-9]\d*i?)|(-?[1-9]\d*[+-][1-9]\d*i))$
+
+The range of subtypes may be extended, whereas primitive types are
+fixed. The above is formally defined as follows:
 
 ```abnf
+type        = DQUOTE primitive DQUOTE
+            /= enumeration
 
+primitive    = "null"
+            /= "text"
+            /= "number"
+            /= "bool"
+
+enumeration  = "{" kv-pair 0*( "," kv-pair ) "}"
+
+kv-pair      = DQUOTE key DQUOTE ":" json-string
+
+key          = <JSON hash key>
+
+json-string  = <JSON string>
+
+subtype      = DQUOTE textual-st DQUOTE
+            /= DQUOTE numeric-st DQUOTE
+
+textual-st   = "datetime"
+            /= media-type
+            /= "iri"
+            /= "email"
+            /= "/" regexp
+
+media-type   = <IANA registered media type>
+
+regexp       = <Serialised regular expression>
+
+numeric-st   = set [ range ]
+
+set          = "int" / "float"
+
+range        = interval [ stepping ]
+
+interval     = ( "[" / "(" ) min "," max ( "]" / ")" )
+
+min          = <Serialised numeric expression> / "-Inf"
+             ; <= max
+
+max          = <Serialised numeric expression> / "Inf"
+             ; >= min
+
+stepping     = "/" <Serialised numeric expression>
+             ; <= max - min && min != -Inf
 ```
 
-JSON provides only a handful of primitive types: null, strings, numbers
-and Booleans; with syntax for arrays (indexed collections) and objects
-(hashed collections). To meet the complexity of our typing system, we
-must therefore overload what we have by subtyping (parameterising)
-wherever necessary:
-
-Primitive   | JSON Primitive | Subtypes
------------ | -------------- | -----------------------------------------
-Bottom      | `null`         | 
-Textual     | `text`         | pattern
-Numeric     | `number`       | Z, Q, R, C; range
-Temporal    | `text`         | datetime
-Logical     | `bool`         |
-Enumeration | obj            |
-Raw         | `text`         | content type + encoding
+*TODO*
 
 <!--
-fallback value
 reference type (i.e., by IRI)
 -->
+
+Thus the final type definition is specified as follows:
+
+```abnf
+type-def = DQUOTE "type" DQUOTE ":" definition
+
+definition = "{"
+               major-type
+               [ "," minor-type ]
+             "}"
+
+major-type = DQUOTE "type" DQUOTE ":" type
+
+minor-type = DQUOTE "subtype" DQUOTE ":" subtype
+           ; n.b., subtype depends on type
+```
 
 ### Programmatic Contracts
 
@@ -242,7 +377,7 @@ agnosticism, a common interface is required:
 
 * If the environment allows it, contracts should be pure functions
   (i.e., not allowing side effects); otherwise, the client should at
-  least protect state from manipulation and ideally sandbox all contract
+  least protect state from mutation and ideally sandbox all contract
   execution appropriately.
 
 * Multiple contracts per vertex are allowed; in which case, their
@@ -393,6 +528,55 @@ Typed collection, with documentation and subordinate contract:
 }
 ```
 
+## Frequently Asked Questions
+
+**Why is there no versioning?**
+
+It's not uncommon for document formats to embed within them an
+indication of the specification they follow, so that they can be
+consumed appropriately. hypr documents lack this because:
+
+* Documents are meant to be representations of vertices and the
+  specification version is tangential to this.
+
+* Representations are designed to be as lightweight as possible and
+  cramming a version string in there complicates things, albeit
+  trivially.
+
+* While nothing precludes future changes to the specification, it has
+  been designed to have a broad remit. Nonetheless, should changes
+  occur, these ought to manifest themselves as extensions. Only under
+  critical circumstances will features be deprecated and this will apply
+  retroactively.
+
+**Why not namespace or use sigils with hypr-specific link relations?**
+
+Using sigils on link relations, to distinguish them from arbitrary
+relations, is the approach that HAL[XX] and JSON-LD[XX] take; that is,
+prepending their semantic relations with an underscore or commercial at
+symbol, respectively. An elaboration of this would be to use a more full
+blown namespacing scheme, such as `hypr.self`.
+
+This would detract from the simplicity of the specification and imply
+that the semantics of hypr-specific link relations are somehow different
+to generic relations. This is not the case: the relations have been
+chosen specifically to be meaningful in a way that should not cause
+conflicts.
+
+(Note also that registered link relations are specified[XX] as being a
+string of lowercase alphabetic characters, allowing dots and dashes
+after the initial character. While namespacing is still possible, it
+would specifically forbid the likes of `@self` or `_contract`, etc.)
+
+**Why allow only one collection, at most?**
+
+This is a simplification that does not compromise the generality of the
+graph structure, but allows for easier operations against a vertex.
+Specifically, a `POST` on a vertex that admits multiple collections
+would need to be analysed to deduce which collection it applies to. It
+is far from inconceivable that such a disambiguation, based on `POST`
+data alone, would not be possible.
+
 ## Acknowledgements
 
 Per the discussion on [hypermedia](Hypermedia), the best ideas from
@@ -428,6 +612,33 @@ Next > [Procedural-Graph Interface](PGI)
     [URI Template](http://tools.ietf.org/rfc/rfc6570.txt);
     IETF RFC6570
 
+6.  Klyne, G. et al (2002)
+    [Date and Time on the Internet: Timestamps](http://tools.ietf.org/rfc/rfc3339.txt);
+    IETF RFC3339
+
+7.  Nottingham, M. et al *(eds.)* (Retr. 2015)
+    [Link Relations](http://www.iana.org/assignments/link-relations/link-relations.xhtml);
+    IANA Registry
+
+8.  Duerst, M. et al (2005)
+    [Internationalized Resource Identifiers (IRIs)](https://tools.ietf.org/rfc/rfc3987.txt);
+    IETF RFC3987
+
+9.  Resnick, P. *(eds.)* (2008)
+    [Internet Message Format](https://tools.ietf.org/rfc/rfc5322.txt);
+    IETF RFC5322
+
+XX. Kelly, M. (2013)
+    [HAL - Hypertext Application Language](http://stateless.co/hal_specification.html)
+    
+XX. Sporny, M. et al (2014)
+    [JSON-LD 1.0](http://www.w3.org/TR/json-ld/);
+    W3C Recommendation
+
+XX. Nottingham, M. (2010)
+    [Web Linking](http://tools.ietf.org/rfc/rfc5988.txt);
+    IETF RFC5988
+
 XX. Amundsen, M. (2013)
     [Collection+JSON - Hypermedia Type](http://amundsen.com/media-types/collection/)
 
@@ -436,7 +647,7 @@ XX. Richardson, L. et al (2013)
     Sebastopol, CA: O'Reilly
 
 
-### OLD STUFF ###
+### OLD STUFF ##########################################################
 
 #### Hypermedia Type
 
