@@ -294,7 +294,8 @@ specified keys don't exist, they are simply ignored. For example:
     http://path/to/resource?k=id,name,mail
 
 When a resource has a subordinate collection, then the key query should
-also descend into that collection.
+also descend into that collection (presuming the subordinate collection
+is represented).
 
 For resources without a subordinate collection, a value query should be
 ignored. Otherwise, the query should be specified according to the
@@ -327,9 +328,10 @@ For example:
 
     http://path/to/collection?v=(and(name~=foo)(not(id<=1)))
 
-Clearly both key and value queries can be applied simultaneously, where
-the value query applies to resource state holistically (regardless of it
-being potentially masked by a key query):
+Clearly both key and value queries are orthogonal; that is, they can be
+applied simultaneously, where the value query applies to the resource
+state holistically (regardless of it being potentially masked by the key
+query):
 
     .../people?k=name,mail&v=(or(dept=hr)(dept=finance))
 
