@@ -88,7 +88,7 @@ self-link       = DQUOTE "self" DQUOTE ":" json-iri
 
 state-link      = DQUOTE state-key DQUOTE ":" json-iri
 
-state-ley       = <JSON key matching state key>
+state-key       = <JSON key matching state key>
 
 collection-link = DQUOTE collection-key DQUOTE ":" json-iri-template
 
@@ -396,12 +396,42 @@ consumption.
 
 Note that something cannot be immutable *and* quantified as mandatory!
 
-*TODO*
+The above enables rich typing on scalar data and homogeneous collections
+thereof, which are embedded with the vertex's state. However, it is also
+necessary to type subordinate vertex collections. These come in two
+flavours: genuine subordinates and linked collections. Both can be
+accommodated with a new primitive type of `collection` and a suitably
+defined subtype.
 
-<!--
-reference type (i.e., by IRI) for symlinking
-collection typing
--->
+Note that for collection primitives, the quantifier defaults to `*` --
+any amount -- rather than `{1}`, in the sense that it applies as the
+quantification on the collection's size. (As such, exact quantifiers are
+representative of fixed length collections where all items must be
+present: It is very unlikely that such collections would be useful in
+real life!) Furthermore, the default value for collection primitives is
+not applicable and, if present, should be ignored.
+
+* Genuine subordinates can be typed against a hash of primitive type
+  definitions, recursively per the above.
+
+* Linked collections can be typed by IRI to its collection head. Note
+  that the protocol semantics against such a collection imply linking,
+  rather than creation; i.e., a `POST` to a linked collection will
+  create a link vertex that refers back to the respective item in the
+  genuine collection, per the specified IRI.
+
+```abnf
+primitive      =/ "collection"
+
+subtype        =/ collection-st
+
+collection-st  =  json-iri
+               =/ "{" coll-type *( "," coll-type ) "}"
+
+coll-type      =  DQUOTE coll-key DQUOTE ":" definition
+
+coll-key       =  <JSON key matching collection's state key>
+```
 
 Thus the final type definition is specified as follows:
 
@@ -632,17 +662,76 @@ Typed state:
 }
 ```
 
-Typed collection, with documentation and subordinate contract:
-*TODO*
+Typed collection, with documentation and subordinate contract relations:
 
 ```json
 {
   "links": {
-    "self": XXX,
-    "docs": XXX
+    "self":       "/people",
+    "docs":       "/docs/people",
+    "contract":   "/contracts/checkPerson",
+    "collection": "/people/{person}"
   },
   "state": {
-    XXX
+    "collection": {
+      "value": ["foo", "bar", "quux"],
+      "type": {
+        "primitive": "collection",
+        "subtype": {
+          "person": {
+            "label":     "Person ID",
+            "primitive": "text",
+            "mutable":   false
+          },
+          "name": {
+            "label":     "Full Name",
+            "primitive": "text"
+          },
+          "email": {
+            "label":     "E-Mail Address(es)",
+            "primitive": "text",
+            "subtype":   "email",
+            "quantity":  "*"
+          },
+          "dob": {
+            "label":     "Date of Birth",
+            "primitive": "text",
+            "subtype":   "datetime",
+            "quantity":  "?"
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+Linked collection:
+
+```json
+{
+  "links": {
+    "self":   "/departments/hr",
+    "people": "/departments/hr/{person}"
+  },
+  "state": {
+    "id": {
+      "value": "hr"
+    },
+    "description": {
+      "value": "Human Resources",
+      "type": {
+        "primitive": "text"
+      }
+    },
+    "people": {
+      "value": ["foo", "bar", "quux"],
+      "type": {
+        "primitive": "collection",
+        "subtype":   "/people",
+        "quantity":  "+"
+      }
+    }
   }
 }
 ```
