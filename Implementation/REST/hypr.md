@@ -95,7 +95,7 @@ collection-link = DQUOTE collection-key DQUOTE ":" json-iri-template
 collection-key  = <JSON key matching state's collection key>
 
 rel-link        = DQUOTE relation DQUOTE ":"
-                  ( json-iri / "[" json-iri 0*( "," json-iri ) "]" )
+                  ( json-iri / "[" json-iri *( "," json-iri ) "]" )
 
 relation        = <JSON hash key>
 ```
@@ -144,7 +144,7 @@ state        = DQUOTE state-id DQUOTE ":" state-hash
 
 state-id     = "state"
 
-state-hash   = "{" element 0*( "," element ) "}"
+state-hash   = "{" element *( "," element ) "}"
 
 element      = DQUOTE state-key DQUOTE ":" element-data
 
@@ -194,10 +194,10 @@ state elements while, ideally, remaining meaningful.
 
 Thus collections are minimally embedded into vertices, insofar as only
 enough information is present to be able to dereference (and, discussed
-later, create) items. Additionally, it is thus clearly inapplicable for
-key queries to descend into collections; however, the presence of a
-collection should be transparent to the query (i.e., it is always
-present in the representation).
+later, create) items. It is thus clearly inapplicable for key queries to
+descend into collections; however, the presence of a collection should
+be transparent to the query (i.e., it is always present in the
+representation).
 
 #### Type Definitions
 
@@ -229,10 +229,10 @@ for example, a string could come with a regular expression. Furthermore,
 enumerations can be represented as either an array or an object; the
 latter's key-value model affording greater fidelity.
 
-Thus two fields are required to represent type efficiently: `type` and
-`subtype`. The former is limited to JSON primitives: `null`, `text` (for
-strings), `number` and `bool`. An optional dependent subtype can also be
-specified:
+Thus two fields are required to represent type efficiently: `primitive`
+and `subtype`. The former is limited to JSON primitives: `null`, `text`
+(for strings), `number` and `bool`. An optional dependent subtype can
+also be specified:
 
 * Textual subtypes:
   * Temporal data as `datetime`, per ISO 8601[6].
@@ -240,18 +240,18 @@ specified:
     data must base64 encode their values), per [7].
   * Additionally, a regular expression can be used as a subtype to
     specify pattern validation, prepended with a slash character. (The
-    regexp engine is implementation dependent.) Predefined patterns
-    `iri` and `email` are also defined for IRIs[8] and e-mail
-    addresses[9], respectively.
+    regexp engine is implementation dependent.)
+  * Predefined patterns `iri` and `email` are also defined for IRIs[8]
+    and e-mail addresses[9], respectively.
 
 * Numeric subtypes:
   * Sets can be specified as `int` or `float`. 
   * Ranges can be specified using open, half-open or closed interval
     notation; an empty string at either terminal can be used to denote
-    extremities (i.e., +/- infinity).
+    extremities (i.e., &plusmn;&infin;).
   * Stepping can also be specified with a range by appending it after a
-    slash character. Stepping must be with respect to a finite interval
-    minimum.
+    slash character. (Stepping must be with respect to a finite interval
+    minimum.)
 
 If a subtype is not specified, then the semantics of the JSON primitive
 type take effect. Note also that it's unlikely that a `null` type would
@@ -262,116 +262,117 @@ The following serve to illustrate various examples:
 
 Plain text:
 
-    type:    text
+    primitive: text
 
 PNG image:
 
-    type:    text
-    subtype: image/png
+    primitive: text
+    subtype:   image/png
 
 IRI:
 
-    type:    text
-    subtype: iri
+    primitive: text
+    subtype:   iri
 
 Integers:
 
-    type:    number
-    subtype: int
+    primitive: number
+    subtype:   int
 
 Even numbers between 0 and 10 (inclusive):
 
-    type:    number
-    subtype: int[0,10]/2
+    primitive: number
+    subtype:   int[0,10]/2
 
 Odd numbers:
 
-    type:    number
-    subtype: int[1,)/2
+    primitive: number
+    subtype:   int[1,)/2
 
 Tenths from 0 up to, but excluding, 1:
 
-    type:    number
-    subtype: float[0,1)/0.1
+    primitive: number
+    subtype:   float[0,1)/0.1
 
 Gaussian integers [for example's sake, only!]:
 
-    type:    text
-    subtype: /^(0|(-?[1-9]\d*i?)|(-?[1-9]\d*[+-][1-9]\d*i))$
+    primitive: text
+    subtype:   /^(0|(-?[1-9]\d*i?)|(-?[1-9]\d*[+-][1-9]\d*i))$
 
 The range of subtypes may be extended, whereas primitive types are
 fixed. The above is formally defined as follows:
 
 ```abnf
-type        = DQUOTE primitive DQUOTE
-           /= enumeration
+type        =  DQUOTE primitive DQUOTE
+            =/ enumeration
 
-primitive   = "null"
-           /= "text"
-           /= "number"
-           /= "bool"
+primitive   =  "null"
+            =/ "text"
+            =/ "number"
+            =/ "bool"
 
-enumeration = "{" kv-pair 0*( "," kv-pair ) "}"
+enumeration =  "{" kv-pair *( "," kv-pair ) "}"
 
-kv-pair     = DQUOTE key DQUOTE ":" json-string
+kv-pair     =  DQUOTE key DQUOTE ":" json-string
 
-key         = <JSON hash key>
+key         =  <JSON hash key>
 
-json-string = <JSON string>
+json-string =  <JSON string>
 
-subtype     = DQUOTE textual-st DQUOTE
-           /= DQUOTE numeric-st DQUOTE
+subtype     =  DQUOTE textual-st DQUOTE
+            =/ DQUOTE numeric-st DQUOTE
 
-textual-st  = "datetime"
-           /= media-type
-           /= "iri"
-           /= "email"
-           /= "/" regexp
+textual-st  =  "datetime"
+            =/ media-type
+            =/ "iri"
+            =/ "email"
+            =/ "/" regexp
 
-media-type  = <IANA registered media type>
+media-type  =  <IANA registered media type>
 
-regexp      = <Serialised regular expression>
+regexp      =  <Serialised regular expression>
 
-numeric-st  = set [ range ]
+numeric-st  =  set [ range ]
 
-set         = "int" / "float"
+set         =  "int" / "float"
 
-range       = interval [ stepping ]
+range       =  interval [ stepping ]
 
-interval    = ( "[" / "(" ) min "," max ( "]" / ")" )
+interval    =  ( "[" / "(" ) [ min ] "," [ max ] ( "]" / ")" )
 
-min         = <Serialised numeric expression> / <Empty>
-            ; <= max
+min         =  <Serialised numeric expression>
+            ;  <= max
 
-max         = <Serialised numeric expression> / <Empty>
-            ; >= min
+max         =  <Serialised numeric expression>
+            ;  >= min
 
-stepping    = "/" <Serialised numeric expression>
-            ; > 0 && finite min && <= max - min
+stepping    =  "/" <Serialised numeric expression>
+            ;  > 0 && finite min && <= max - min
 ```
 
 To account for homogeneous collections and optionality, a type can be
 quantified. The same syntax is used per regular expression quantifiers,
-with the same aliases for at most one (i.e., optional), at least one and
-any amount. The default quantifier, if not specified, is "exactly one".
+with the same aliases for "at most one" (i.e., optional), "at least one"
+and "any amount". The default quantifier, if not specified, is "exactly
+one".
 
 ```abnf
-quant      = DQUOTE quantifier DQUOTE
+quant      =  DQUOTE quantifier DQUOTE
 
-quantifier = "{" exact "}"        ; exact
-          /= "{" min "," max "}"  ; range
-          /= "?"                  ; at most one {0,1}
-          /= "+"                  ; at least one {1,}
-          /= "*"                  ; any amount {0,}
+quantifier =  "{" exact "}"            ; exact
+           =/ "{" min "," [ max ] "}"  ; range
+           =/ "?"                      ; at most one {0,1}
+           =/ "+"                      ; at least one {1,}
+           =/ "*"                      ; any amount {0,}
 
-exact      = <Serialised integer>
-           ; > 0
+exact      =  <Serialised integer>
+           ;  > 0
 
-min        = <Serialised integer>
-           ; >= 0 && < max
+min        =  <Serialised integer>
+           ;  >= 0 && < max
 
-max        = <Serialised integer> / <Empty>
-           ; > min
+max        =  <Serialised integer>
+           ;  > min
 ```
 
 When only a single value is quantified (`{1}` or `{0,1}`), then the data
@@ -388,7 +389,7 @@ the server should raise a 4xx error when data is omitted from a request.
 By default, a typed data element is mutable, whereas an untyped one
 isn't. A typed element can be made immutable. In this case, it is
 implied that the data is generated -- or in some way handled -- by the
-server. Typed elements must come with a label (independent on their
+server. Typed elements must come with a label (regardless of their
 mutability) to provide UX context to the client (cf. HTML's `label`
 element); non-typed elements should probably be hidden from user
 consumption.
@@ -398,7 +399,8 @@ Note that something cannot be immutable *and* quantified as mandatory!
 *TODO*
 
 <!--
-reference type (i.e., by IRI)
+reference type (i.e., by IRI) for symlinking
+collection typing
 -->
 
 Thus the final type definition is specified as follows:
@@ -443,7 +445,7 @@ agnosticism, a common interface is required:
   first argument.
 
 * The contract should be a predicate and, ideally, also provide a
-  channel for signalling errors back to the client.
+  channel for signalling errors back to the callee.
 
 * If the environment allows it, contracts should be pure functions
   (i.e., not allowing side effects); otherwise, the client should at
@@ -580,7 +582,7 @@ Typed state:
 ```json
 {
   "links": {
-    "self": "/pepole/foo"
+    "self": "/people/foo"
   },
   "state": {
     "id": {
@@ -600,7 +602,7 @@ Typed state:
       }
     },
     "photo": {
-      "value": "/9j/4AAQSk..."
+      "value": "/9j/4AAQSk...",
       "type": {
         "primitive": "text",
         "subtype":   "image/jpeg",
@@ -699,7 +701,8 @@ data alone, would not be possible.
 Per the discussion on [hypermedia](Hypermedia), the best ideas from
 existing representation formats -- particularly Collection+JSON[XX] --
 have been considered in hypr's design. Additional kudos should go to
-Leonard Richardson and Mike Amundsen for their book[XX] on the subject.
+Leonard Richardson and Mike Amundsen for their book[XX] on RESTful web
+APIs.
 
 Discussion and iteration on hypr's specification was aided by my
 colleagues in the Human Genetics Informatics team at the Wellcome Trust
