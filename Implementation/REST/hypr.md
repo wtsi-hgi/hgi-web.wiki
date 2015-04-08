@@ -201,6 +201,12 @@ present in the representation).
 
 #### Type Definitions
 
+Gradual typing affords more than just the ability to reason about data,
+in terms of its meaning. A suitably rich type system -- when exposed to
+a client -- could aid in generating an appropriate user interface. For
+example, if `age` were defined to be an integer between 0 and 120, a
+client could render a slider widget rather than a plain text input.
+
 JSON only admits a handful of primitive types: null, Unicode strings
 (usually encoded in UTF-8, but this is not a requirement), numbers
 (double precision floating point) and Booleans; with syntax for arrays
@@ -209,10 +215,10 @@ complexity of our typing system, we must therefore overload what we have
 by subtyping/parameterising wherever necessary:
 
 Primitive   | JSON Primitive | Subtype
------------ | -------------- | -----------------------------------------
+----------- | -------------- | ----------------------
 Bottom      | Null           | 
 Textual     | String         | (Pattern; IRI; E-Mail)
-Numeric     | Number         | (Set; Range)
+Numeric     | Number         | (Set; Range; Stepping)
 Temporal    | String         | Date-Time
 Logical     | Boolean        |
 Enumeration | Collection     |
@@ -241,9 +247,16 @@ specified:
 * Numeric subtypes:
   * Sets can be specified as `int` or `float`. 
   * Ranges can be specified using open, half-open or closed interval
-    notation; `Inf` and `-Inf` can be used to denote extremities.
+    notation; an empty string at either terminal can be used to denote
+    extremities (i.e., +/- infinity).
   * Stepping can also be specified with a range by appending it after a
-    slash character.
+    slash character. Stepping must be with respect to a finite interval
+    minimum.
+
+If a subtype is not specified, then the semantics of the JSON primitive
+type take effect. Note also that it's unlikely that a `null` type would
+ever be needed in practice (as opposed to just omitting the data
+element).
 
 The following serve to illustrate various examples:
 
@@ -274,9 +287,9 @@ Even numbers between 0 and 10 (inclusive):
 Odd numbers:
 
     type:    number
-    subtype: int[1,Inf)/2
+    subtype: int[1,)/2
 
-Tenths from 0 up to 1:
+Tenths from 0 up to, but excluding, 1:
 
     type:    number
     subtype: float[0,1)/0.1
@@ -291,51 +304,96 @@ fixed. The above is formally defined as follows:
 
 ```abnf
 type        = DQUOTE primitive DQUOTE
-            /= enumeration
+           /= enumeration
 
-primitive    = "null"
-            /= "text"
-            /= "number"
-            /= "bool"
+primitive   = "null"
+           /= "text"
+           /= "number"
+           /= "bool"
 
-enumeration  = "{" kv-pair 0*( "," kv-pair ) "}"
+enumeration = "{" kv-pair 0*( "," kv-pair ) "}"
 
-kv-pair      = DQUOTE key DQUOTE ":" json-string
+kv-pair     = DQUOTE key DQUOTE ":" json-string
 
-key          = <JSON hash key>
+key         = <JSON hash key>
 
-json-string  = <JSON string>
+json-string = <JSON string>
 
-subtype      = DQUOTE textual-st DQUOTE
-            /= DQUOTE numeric-st DQUOTE
+subtype     = DQUOTE textual-st DQUOTE
+           /= DQUOTE numeric-st DQUOTE
 
-textual-st   = "datetime"
-            /= media-type
-            /= "iri"
-            /= "email"
-            /= "/" regexp
+textual-st  = "datetime"
+           /= media-type
+           /= "iri"
+           /= "email"
+           /= "/" regexp
 
-media-type   = <IANA registered media type>
+media-type  = <IANA registered media type>
 
-regexp       = <Serialised regular expression>
+regexp      = <Serialised regular expression>
 
-numeric-st   = set [ range ]
+numeric-st  = set [ range ]
 
-set          = "int" / "float"
+set         = "int" / "float"
 
-range        = interval [ stepping ]
+range       = interval [ stepping ]
 
-interval     = ( "[" / "(" ) min "," max ( "]" / ")" )
+interval    = ( "[" / "(" ) min "," max ( "]" / ")" )
 
-min          = <Serialised numeric expression> / "-Inf"
-             ; <= max
+min         = <Serialised numeric expression> / <Empty>
+            ; <= max
 
-max          = <Serialised numeric expression> / "Inf"
-             ; >= min
+max         = <Serialised numeric expression> / <Empty>
+            ; >= min
 
-stepping     = "/" <Serialised numeric expression>
-             ; <= max - min && min != -Inf
+stepping    = "/" <Serialised numeric expression>
+            ; > 0 && finite min && <= max - min
 ```
+
+To account for homogeneous collections and optionality, a type can be
+quantified. The same syntax is used per regular expression quantifiers,
+with the same aliases for at most one (i.e., optional), at least one and
+any amount. The default quantifier, if not specified, is "exactly one".
+
+```abnf
+quant      = DQUOTE quantifier DQUOTE
+
+quantifier = "{" exact "}"        ; exact
+          /= "{" min "," max "}"  ; range
+          /= "?"                  ; at most one {0,1}
+          /= "+"                  ; at least one {1,}
+          /= "*"                  ; any amount {0,}
+
+exact      = <Serialised integer>
+           ; > 0
+
+min        = <Serialised integer>
+           ; >= 0 && < max
+
+max        = <Serialised integer> / <Empty>
+           ; > min
+```
+
+When only a single value is quantified (`{1}` or `{0,1}`), then the data
+should be represented as a scalar value (or omitted in the optional
+case). Otherwise, data should be represented as a JSON array.
+
+A default value can also be specified, which applies to scalar data.
+Thus, if a homogeneous collection is quantified, the default value
+represents that of individual elements. (Note that this is largely a UX
+consideration, but still must be enforced if data is omitted from a
+request.) If quantified as mandatory and no default is specified, then
+the server should raise a 4xx error when data is omitted from a request.
+
+By default, a typed data element is mutable, whereas an untyped one
+isn't. A typed element can be made immutable. In this case, it is
+implied that the data is generated -- or in some way handled -- by the
+server. Typed elements must come with a label (independent on their
+mutability) to provide UX context to the client (cf. HTML's `label`
+element); non-typed elements should probably be hidden from user
+consumption.
+
+Note that something cannot be immutable *and* quantified as mandatory!
 
 *TODO*
 
@@ -349,14 +407,26 @@ Thus the final type definition is specified as follows:
 type-def = DQUOTE "type" DQUOTE ":" definition
 
 definition = "{"
+               label ","
                major-type
                [ "," minor-type ]
+               [ "," quantity ]
+               [ "," default ]
+               [ "," mutable ]
              "}"
 
-major-type = DQUOTE "type" DQUOTE ":" type
+label      = DQUOTE "label" DQUOTE ":" <JSON string>
+
+major-type = DQUOTE "primitive" DQUOTE ":" type
 
 minor-type = DQUOTE "subtype" DQUOTE ":" subtype
-           ; n.b., subtype depends on type
+           ; n.b., subtype depends on primitive
+
+quantity   = DQUOTE "quantity" DQUOTE ":" quant
+
+default    = DQUOTE "default" DQUOTE ":" <Scalar JSON data>
+
+mutable    = DQUOTE "mutable" DQUOTE ":" ( "true" / "false" )
 ```
 
 ### Programmatic Contracts
@@ -492,23 +562,70 @@ Simple state, with linked data:
     "manager": "/people/bar"
   },
   "state": {
-    "name":    "Joe Bloggs",
-    "mail":    "j.bloggs@example.com",
-    "manager": "President Business"
+    "name": {
+      "value": "Joe Bloggs"
+    },
+    "mail": {
+      "value": "j.bloggs@example.com"
+    },
+    "manager": {
+      "value": "President Business"
+    }
   }
 }
 ```
 
 Typed state:
-*TODO*
 
 ```json
 {
   "links": {
-    "self": XXX
+    "self": "/pepole/foo"
   },
   "state": {
-    XXX
+    "id": {
+      "value": 123
+    },
+    "name": {
+      "value": "Joe Bloggs",
+      "type": {
+        "primitive": "text"
+      }
+    },
+    "aliases": {
+      "value": ["jb123"],
+      "type": {
+        "primitive": "text",
+        "quantity":  "{1,}"
+      }
+    },
+    "photo": {
+      "value": "/9j/4AAQSk..."
+      "type": {
+        "primitive": "text",
+        "subtype":   "image/jpeg",
+        "quantity":  "?"
+      }
+    },
+    "dob": {
+      "value": "1981-09-25",
+      "type": {
+        "primitive": "text",
+        "subtype":   "datetime"
+      }
+    },
+    "bookmarks": {
+      "value": [
+        "http://www.sanger.ac.uk",
+        "https://en.wikipedia.org/wiki/Main_Page"
+      ],
+      "type": {
+        "primitive": "text",
+        "subtype":   "iri",
+        "quantity":  "*",
+        "default":   "http://www.sanger.ac.uk"
+      }
+    }
   }
 }
 ```
@@ -645,338 +762,3 @@ XX. Amundsen, M. (2013)
 XX. Richardson, L. et al (2013)
     RESTful Web APIs;
     Sebastopol, CA: O'Reilly
-
-
-### OLD STUFF ##########################################################
-
-#### Hypermedia Type
-
-Resources typically represent single items or a collection thereof.
-Clearly a single item can be represented as a collection of one, so for
-the sake of homogeneity, all state will initially be thought of as part
-of a collection. This opens a question, hinted at earlier: Should state
-specific edges be encoded with respect to the resource, or remain local
-to its respective state?
-
-That is, using a pseudo formal grammar:
-
-    ALL LINKS, (STATE, STATE, ...)
-
-...versus (noting that state may not have any associated links):
-
-    GLOBAL LINKS, ((LOCAL LINKS, STATE), ...)
-    
-The latter model prevents any pollution of the resource links, which
-would result in clashes or ambiguity if collected together per the first
-model. Similarly, it keeps state specific links physically close to the
-state which it's relevant to, which improves comprehension. Moreover,
-the former model exhibits a somewhat recursive structure, which adds a
-dimension of expressiveness.
-
-This can thus be encoded into ABNF[14]:
-
-```abnf
-vertex     = "{" links [ "," state ] "}"
-
-links      = DQUOTE link-key DQUOTE ":" link-hash
-
-link-key   = "links"
-
-link-hash  = "{" self-link 0*( "," rel-link ) "}"
-
-self-link  = DQUOTE "self" DQUOTE ":" json-iri
-
-rel-link   = DQUOTE relation DQUOTE ":"
-             ( json-iri / "[" json-iri 0*( "," json-iri ) "]" )
-
-json-iri   = DQUOTE iri QUOTE
-
-state      = DQUOTE state-key DQUOTE ":"
-             ( state-hash / "[" [ vertex 0*( "," vertex ) ] "]" )
-
-state-key  = "state"
-
-state-hash = "{" kv-pair 0*( "," kv-pair ) "}"
-
-kv-pair    = DQUOTE key DQUOTE ":" json-value
-```
-
-
-Furthermore, the following is to be noted:
-
-* By allowing the alternation between state and a (potentially empty)
-  array of subvertices, the initial design need for a "collection of
-  one" is removed. (Note that it is implied that subvertices should
-  mirror their top-level representation, but there is no compunction for
-  completeness. For example, a collection could -- and probably should
-  -- contain summarised representations.)
-
-#### Protocol Semantics
-
-As mentioned, the response from an `OPTIONS` request can do more than
-supply an `Allow` header. The specification[17,18] allows for an
-arbitrary response body, provided the appropriate fields associated with
-a non-trivial body are present. This mechanism can be used to convey a
-contractual interface for any given resource. 
-
-
-
-The spectrum of allowed methods is already encoded in the `Allow`
-header. Some of these don't expect (or accept) a request body: `GET`,
-`HEAD`, `OPTIONS` and `DELETE`. Thus there is no need to encode this
-explicitly. Moreover, the semantics (potency) of each method are well
-
-defined, as are those of the HTTP response status codes. 
-This leaves us with the non-trivial (i.e., not deleting) manipulation of
-state and links:
-
-* Links (that is, edges from the resource vertex) should be manipulated
-  using the `LINK` and `UNLINK`[19] methods. It is up to the server
-  implementation to update the vertex's representation appropriately.
-  (Note that links of subvertices cannot be changed directly, but all
-  subvertices should be dereferencable via their `self` link and can
-  thus be manipulated therein.)
-
-* Edges that are dependant upon state should not be manipulated using
-  `LINK` and `UNLINK`, but ought to be derived by the server upon
-  respective state manipulations. (As such, server implementations are
-  not obliged to perform the counterpart of deriving state from link
-  manipulations, so clients should not rely on such functionality.)
-
-* State manipulations can be performed using the `PUT` and `POST`
-  methods (`PATCH`[20] on *simple* state objects may optionally be
-  supported by server implementations). The semantics of `POST` assert
-  the creation of a new subordinate to the requested IRI (i.e., create a
-  new item in a collection), while `PUT` is an upsert on the requested
-  IRI (i.e., create/update an item).
-
-From this, it follows that only state schemata need be represented by
-contracts. Due to the subordinacy of the client, it is only able to
-enforce preconditions and, to a lesser extent, invariants. An invariant
-contract can only be enforced insofar as direct manipulation is
-concerned; this effectively aligns its function with the precondition
-contract, with potential hints at indirect state change.
-
-<!-- While
-postconditions are out of scope, HTTP response status codes are
-sufficiently variegated that the client can at least deduce the nature
-of any contract violation.
--->
-
-In most instances, it is clear that a vertex should only ever accept
-`PUT` or `POST`, exclusively. However, in the case of a stateful
-collection -- which is advised to be encoded as simple state with
-collection data optionally embedded, for representation's sake -- the
-vertex could legitimately respond to both (i.e., `PUT` corresponds to
-manipulations on vertex state, while `POST` represents appendage of
-vertices to the collection.) To that end, the HTTP method ought to be
-represented whenever there is ambiguity.
-
-Note that, as an additional benefit, suitable schemata representation
-could aid a client in generating an appropriate user interface. For
-example, if `age` state is defined to be an integer between 0 and 120,
-the client could render a slider widget rather than a plain text input.
-As such, this makes the metadata more relevant to other methods (e.g.,
-`GET`) for presentation purposes.
-
-For the representation, the same syntax as proposed above can be
-employed, with some addition semantics imposed to serve the purpose of
-describing contacts:
-
-A minimal contract for resources that allow state manipulation should be
-a minimal representation per the defined grammar (i.e., a `links`
-section with a `self` link). This is completely vacuous insofar as it
-provides no information about a resource's state, but is relevant for
-stateless resources.
-
-To provide minimal information on a resource's state, the `state`
-section ought to enumerate each state key with a type definition:
-
-```abnf
-type-def    = "{"
-                label
-                [ "," datatype ]
-                [ "," default ]
-                [ "," required ]
-                [ "," read-only ]
-                *( "," extension )
-              "}"
-
-label       = DQUOTE label-key DQUOTE ":" json-string
-
-label-key   = "label"
-
-datatype    = DQUOTE type-key DQUOTE ":"
-              ( DQUOTE ( "text" / "number" / "bool" ) DQUOTE / enum )
-
-type-key    = "type"
-
-enum        = "{" kv-pair 0*( "," kv-pair ) "}"
-
-kv-pair     = DQUOTE key DQUOTE ":" json-string
-
-default     = DQUOTE def-key DQUOTE ":" json-value
-
-def-key     = "default"
-
-required    = DQUOTE reqd-key DQUOTE ":" json-bool
-
-reqd-key    = "required"
-
-read-only   = DQUOTE ro-key DQUOTE ":" json-bool
-
-ro-key      = "readOnly"
-
-extension   = DQUOTE ext-key DQUOTE ":" json-value
-
-json-string = DQUOTE string DQUOTE
-
-json-bool   = "true" / "false"
-```
-
-This specification allows for any number of extension fields (the
-registration, semantics and consumption of which are a digression for
-another day!) Extensions should be used to enhance the functionality of
-the existing grammar; but it is important to remember that ad hoc
-extensions growing into an unbounded space could easily become
-unmaintainable and detract from the key tenet of simplicity, so should
-not be abused. That notwithstanding, example extensions include:
-
-* A subtyping extension could be used to give more meaning to JSON's
-  minimal types (e.g., "text" could be augmented with a "datetime"
-  subtype, etc.).
-
-* Range or pattern matching extensions could be used to provide minimal
-  validation mechanisms.
-
-Thus, a minimal type definition consists of a simple label that
-concisely describes the field (cf. HTML's `label` element). In addition
-to this, a simple datatype -- string, numeric, Boolean or key-value
-enumeration -- can be optionally provided (defaults to string), as can
-its default value (matching the datatype; defaulting to `null`), the
-condition of its requirement (default optional), write permission
-(default writeable) and extensions.
-
-(Note that something cannot be required *and* read-only! Moreover, it is
-implied that read-only elements must be handled by the server, whether
-creating a new resource or updating an existing one, and could thus be
-seen as part of the invariant contract.)
-
-For example, on simple state (i.e., `PUT` potentially allowed):
-
-```json
-{
-  "links": {
-    "self": "/"
-  },
-  "state": {
-    "id": {
-      "label":    "ID",    
-      "readOnly": true
-    },
-    "name": {
-      "label":    "Name",  
-      "required": true
-    },
-    "age": {
-      "label": "Age",
-      "type":  "number"
-    },
-    "gender": {
-      "label": "Gender", 
-      "type": {
-        "m": "Male", 
-        "f": "Female"
-      }
-    },
-    "dexterity": {
-      "label":   "Right Handed",
-      "type":    "bool",
-      "default": true
-    },
-    "tagline": {
-      "label": "Write something about yourself"
-    }
-  }
-}
-```
-
-On a simple collection (i.e., `POST` but not `PUT` allowed):
-
-```json
-{
-  "links": {
-    "self": "/"
-  },
-  "state": {
-    "id": {
-      "label":    "Index",
-      "type":     "number",
-      "readOnly": true
-    },
-    "name": {
-      "label":    "Name",
-      "required": true
-    }
-  }
-}
-```
-
-Note that the type definition grammar only supports atomic datatypes and
-provides no support for collections. To resolve this, if any key in the
-`state` section happens to be an embedded vertex, using this schema
-representation, this is to be interpreted as a homogeneous collection of
-that type. If the resource allows both `POST` and `PUT`, then that will
-be construed as defining subvertices (in which case, the key name
-doesn't matter and so can be chosen not to conflict with genuine state
-keys), otherwise (i.e., just `PUT`) it will be considered to be an
-embedded collection.
-
-For example, the schema for a genuinely stateful collection (i.e., where
-subvertices are in a different class than the resource, hence allowing
-both `POST` and `PUT`) could be represented as follows:
-
-```json
-{
-  "links": {
-    "self": "/building/hq"
-  },
-  "state": {
-    "name": {
-      "label":    "Building Name",
-      "required": true
-    },
-    "address": {
-      "label":    "Address"
-    },
-    "rooms": {
-      "links": {
-        "self": "/building/hq/{name}"
-      },
-      "state": {
-        "name": {
-          "label":    "Room ID",
-          "required": true
-        },
-        "capacity": {
-          "label":    "Capacity",
-          "type":     "number",
-          "required": true
-        },
-        "projector": {
-          "label":    "Projector Available",
-          "type":     "bool",
-          "default":  false
-        }
-      }
-    }
-  }
-}
-```
-
-Note that, in these cases, the type definition for the resource can be
-shared with the subvertices. As such, the `self` link for the subvertex
-schema must be parameterised[21]; this, with the `Allow` values, also
-provides another hint that the resource represents a genuine collection.
-One could envision a chain of such nested representations to define
-collections of collections, etc.
