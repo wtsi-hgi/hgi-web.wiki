@@ -241,8 +241,8 @@ also be specified:
   * Additionally, a regular expression can be used as a subtype to
     specify pattern validation, prepended with a slash character. (The
     regexp engine is implementation dependent.)
-  * Predefined patterns `iri` and `email` are also defined for IRIs[8]
-    and e-mail addresses[9], respectively.
+  * The predefined patterns `iri` and `email` are also defined for
+    IRIs[8] and e-mail addresses[9], respectively.
 
 * Numeric subtypes:
   * Sets can be specified as `int` or `float`. 
@@ -389,10 +389,10 @@ the server should raise a 4xx error when data is omitted from a request.
 By default, a typed data element is mutable, whereas an untyped one
 isn't. A typed element can be made immutable. In this case, it is
 implied that the data is generated -- or in some way handled -- by the
-server. Typed elements must come with a label (regardless of their
+server. Typed elements should come with a label (regardless of their
 mutability) to provide UX context to the client (cf. HTML's `label`
-element); non-typed elements should probably be hidden from user
-consumption.
+element); non-typed elements or label-less elements should probably be
+hidden from user consumption.
 
 Note that something cannot be immutable *and* quantified as mandatory!
 
@@ -439,20 +439,20 @@ Thus the final type definition is specified as follows:
 type-def = DQUOTE "type" DQUOTE ":" definition
 
 definition = "{"
-               label ","
                major-type
                [ "," minor-type ]
+               [ "," label ]
                [ "," quantity ]
                [ "," default ]
                [ "," mutable ]
              "}"
 
-label      = DQUOTE "label" DQUOTE ":" <JSON string>
-
 major-type = DQUOTE "primitive" DQUOTE ":" type
 
 minor-type = DQUOTE "subtype" DQUOTE ":" subtype
            ; n.b., subtype depends on primitive
+
+label      = DQUOTE "label" DQUOTE ":" <JSON string>
 
 quantity   = DQUOTE "quantity" DQUOTE ":" quant
 
@@ -490,7 +490,7 @@ agnosticism, a common interface is required:
 
 * Clients are free to ignore contracts. However, servers are obliged to
   execute them before processing requests. Either way, it is implied
-  that the code is the same for both.
+  that the code is the same for both parties.
 
 For example, if state is passed that includes numeric `height` and
 `weight` fields, using JavaScript with CommonJS modules and the "error
@@ -621,13 +621,15 @@ Typed state:
     "name": {
       "value": "Joe Bloggs",
       "type": {
-        "primitive": "text"
+        "primitive": "text",
+        "label":     "Name"
       }
     },
     "aliases": {
       "value": ["jb123"],
       "type": {
         "primitive": "text",
+        "label":     "Nicknames",
         "quantity":  "{1,}"
       }
     },
@@ -636,6 +638,7 @@ Typed state:
       "type": {
         "primitive": "text",
         "subtype":   "image/jpeg",
+        "label":     "Avatar",
         "quantity":  "?"
       }
     },
@@ -643,7 +646,8 @@ Typed state:
       "value": "1981-09-25",
       "type": {
         "primitive": "text",
-        "subtype":   "datetime"
+        "subtype":   "datetime",
+        "label":     "Date of Birth"
       }
     },
     "bookmarks": {
@@ -654,6 +658,7 @@ Typed state:
       "type": {
         "primitive": "text",
         "subtype":   "iri",
+        "label":     "Favourites",
         "quantity":  "*",
         "default":   "http://www.sanger.ac.uk"
       }
@@ -679,24 +684,23 @@ Typed collection, with documentation and subordinate contract relations:
         "primitive": "collection",
         "subtype": {
           "person": {
-            "label":     "Person ID",
             "primitive": "text",
             "mutable":   false
           },
           "name": {
-            "label":     "Full Name",
-            "primitive": "text"
+            "primitive": "text",
+            "label":     "Full Name"
           },
           "email": {
-            "label":     "E-Mail Address(es)",
             "primitive": "text",
             "subtype":   "email",
+            "label":     "E-Mail Address(es)",
             "quantity":  "*"
           },
           "dob": {
-            "label":     "Date of Birth",
             "primitive": "text",
             "subtype":   "datetime",
+            "label":     "Date of Birth",
             "quantity":  "?"
           }
         }
@@ -721,7 +725,8 @@ Linked collection:
     "description": {
       "value": "Human Resources",
       "type": {
-        "primitive": "text"
+        "primitive": "text",
+        "label":     "Department Name"
       }
     },
     "people": {
@@ -760,10 +765,10 @@ consumed appropriately. hypr documents lack this because:
 **Why not namespace or use sigils with hypr-specific link relations?**
 
 Using sigils on link relations, to distinguish them from arbitrary
-relations, is the approach that HAL[XX] and JSON-LD[XX] take; that is,
+relations, is the approach that HAL[10] and JSON-LD[11] take; that is,
 prepending their semantic relations with an underscore or commercial at
-symbol, respectively. An elaboration of this would be to use a more full
-blown namespacing scheme, such as `hypr.self`.
+symbol, respectively. An elaboration of this would be to use a more
+developed namespacing scheme, such as `hypr.self`.
 
 This would detract from the simplicity of the specification and imply
 that the semantics of hypr-specific link relations are somehow different
@@ -771,7 +776,7 @@ to generic relations. This is not the case: the relations have been
 chosen specifically to be meaningful in a way that should not cause
 conflicts.
 
-(Note also that registered link relations are specified[XX] as being a
+(Note also that registered link relations are specified[12] as being a
 string of lowercase alphabetic characters, allowing dots and dashes
 after the initial character. While namespacing is still possible, it
 would specifically forbid the likes of `@self` or `_contract`, etc.)
@@ -788,9 +793,9 @@ data alone, would not be possible.
 ## Acknowledgements
 
 Per the discussion on [hypermedia](Hypermedia), the best ideas from
-existing representation formats -- particularly Collection+JSON[XX] --
+existing representation formats -- particularly Collection+JSON[13] --
 have been considered in hypr's design. Additional kudos should go to
-Leonard Richardson and Mike Amundsen for their book[XX] on RESTful web
+Leonard Richardson and Mike Amundsen for their book[14] on RESTful web
 APIs.
 
 Discussion and iteration on hypr's specification was aided by my
@@ -837,20 +842,20 @@ Next > [Procedural-Graph Interface](PGI)
     [Internet Message Format](https://tools.ietf.org/rfc/rfc5322.txt);
     IETF RFC5322
 
-XX. Kelly, M. (2013)
+10. Kelly, M. (2013)
     [HAL - Hypertext Application Language](http://stateless.co/hal_specification.html)
     
-XX. Sporny, M. et al (2014)
+11. Sporny, M. et al (2014)
     [JSON-LD 1.0](http://www.w3.org/TR/json-ld/);
     W3C Recommendation
 
-XX. Nottingham, M. (2010)
+12. Nottingham, M. (2010)
     [Web Linking](http://tools.ietf.org/rfc/rfc5988.txt);
     IETF RFC5988
 
-XX. Amundsen, M. (2013)
+13. Amundsen, M. (2013)
     [Collection+JSON - Hypermedia Type](http://amundsen.com/media-types/collection/)
 
-XX. Richardson, L. et al (2013)
+14. Richardson, L. et al (2013)
     RESTful Web APIs;
     Sebastopol, CA: O'Reilly
