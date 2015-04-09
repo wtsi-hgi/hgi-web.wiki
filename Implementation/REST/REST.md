@@ -328,15 +328,42 @@ For example:
 
     http://path/to/collection?v=(and(name~=foo)(not(id<=1)))
 
-Clearly both key and value queries are orthogonal; that is, they can be
-applied simultaneously, where the value query applies to the resource
-state holistically (regardless of it being potentially masked by the key
-query):
+Furthermore, for collections (full or filtered), it is often useful to
+paginate results rather than returning the full set. Again, it would be
+appropriate to use a query component for this. Presuming the collection
+ordering is preserved in the representation, this can be achieved using
+array slicing and thus uses the query key of `slice` with the following
+grammar:
 
-    .../people?k=name,mail&v=(or(dept=hr)(dept=finance))
+```abnf
+slice       = [ start-index ] ":" [ end-index ]
 
-If the query component contains multiple key or value queries, then the
-last (furthest to the right) should be used.
+start-index = <Collection index>
+            ; >= 0, inclusive
+
+end-index   = <Collection index>
+            : >= start-index, exclusive
+```
+
+Note that collections are considered to be zero-indexed and omitted
+terminal indices in the slice denote the respective extremities of the
+collection. If the `slice` query is omitted, then all results should be
+returned (equivalent to `slice=:`. If slices go out of the bounds of the
+collection, then the intersection (if any) should be returned.
+
+For example:
+
+    http://some/collection?slice=1:5
+
+Clearly the key, value and slice queries are orthogonal; that is, they
+can be applied simultaneously -- if that makes sense -- where the value
+query applies to the resource state holistically (regardless of it being
+potentially masked by the key query):
+
+    .../people?k=name,mail&v=(or(dept=hr)(dept=finance))&slice=:10
+
+If the query component contains multiple key, value or slice queries,
+then the last (furthest to the right) should be used.
 
 Note that the IRI query component can only contain a certain range of
 characters, which is further restricted by the conventions of

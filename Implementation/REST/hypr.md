@@ -79,12 +79,17 @@ edge-id         = "links"
 
 edge-hash       = "{"
                     self-link 
+                    *( "," cond-link )
                     *( "," state-link )
                     [ "," collection-link ]
                     *( "," rel-link )
                   "}"
 
 self-link       = DQUOTE "self" DQUOTE ":" json-iri
+
+cond-link       = DQUOTE cond-key DQUOTE ":" json-iri
+
+cond-key        = "next" / "prev" / "base"
 
 state-link      = DQUOTE state-key DQUOTE ":" json-iri
 
@@ -112,7 +117,11 @@ redirect, or by simply supplanting the terminal vertex's representation
 in the same hop. Any state data or non-loops in a symlink vertex should
 be ignored.
 
-Otherwise, there are three classes of relation-IRI pair:
+Otherwise, there are four classes of relation-IRI pair:
+
+* Conditional links are only relevant to conditional representations,
+  per their definition in the [previous section](REST). Their semantics
+  are discussed later, but are the responsibility of the server.
 
 * State links are associated by their relation name with arbitrary keys
   within the vertex's state. This allows arbitrary linking of state
@@ -573,6 +582,48 @@ be considered optional and the client is free to ignore them.
 than using the `Link` response header, for the sake of encapsulation,
 should it be taken out of the context of HTTP.)
 
+### Conditional Representation
+
+If the vertex state is filtered using conditional queries, then the
+vertex's loop must reflect this. For example:
+
+```json
+{
+  "links": {
+    "self": "/?k=id"
+  }
+}
+```
+
+In the case of slicing, `next` and `prev` relations must be inserted by
+the server, where appropriate, maintaining the (normalised) values of
+any other queries. It is the server's responsibility to calculate
+appropriate slices to remain within a collection's bounds.
+
+For example:
+
+```json
+{
+  "links": {
+    "self": "/people?v=(dept=hr)&slice=10:20",
+    "next": "/people?v=(dept=hr)&slice=20:30",
+    "prev": "/people?v=(dept=hr)&slice=0:10"
+  }
+}
+```
+
+The server may optionally -- but preferably -- include an unfiltered
+link on a conditional representation using the `base` relation:
+
+```json
+{
+  "links": {
+    "self": "/products?k=id,desc&v=(and(cost>=50)(cost<=100))",
+    "base": "/products"
+  }
+}
+```
+
 ## Examples
 
 Minimal:
@@ -710,12 +761,15 @@ Typed collection, with documentation and subordinate contract relations:
 }
 ```
 
-Linked collection:
+Paginated linked collection:
 
 ```json
 {
   "links": {
-    "self":   "/departments/hr",
+    "self":   "/departments/hr?slice=3:6",
+    "prev":   "/departments/hr?slice=:3",
+    "next":   "/departments/hr?slice=6:9",
+    "base":   "/departments/hr",
     "people": "/departments/hr/{person}"
   },
   "state": {
@@ -734,6 +788,7 @@ Linked collection:
       "type": {
         "primitive": "collection",
         "subtype":   "/people",
+        "label":     "Staff",
         "quantity":  "+"
       }
     }
