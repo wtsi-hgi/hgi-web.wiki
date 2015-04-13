@@ -245,8 +245,8 @@ also be specified:
 
 * Textual subtypes:
   * Temporal data as `datetime`, per ISO 8601[6].
-  * Raw data as its IANA media type (note that types that admit binary
-    data must base64 encode their values), per [7].
+  * Raw data as its IANA media type (note that raw data must be base64
+    encoded), per [7].
   * Additionally, a regular expression can be used as a subtype to
     specify pattern validation, prepended with a slash character. (The
     regexp engine is implementation dependent.)
