@@ -117,6 +117,11 @@ redirect, or by simply supplanting the terminal vertex's representation
 in the same hop. Any state data or non-loops in a symlink vertex should
 be ignored.
 
+(Note that there is an argument for the vertex's loop to be a fully
+qualified IRL, rather than an arbitrary IRI. Part of its purpose is to
+encapsulate self-reference and an IRI may not provide enough information
+for dereferencing.)
+
 Otherwise, there are four classes of relation-IRI pair:
 
 * Conditional links are only relevant to conditional representations,
@@ -130,13 +135,14 @@ Otherwise, there are four classes of relation-IRI pair:
 * A vertex may have at most one collection associated with it. This is
   defined both as a link relation and matching state element, by key.
   This differs from the above in that the IRI must be templated and,
-  providing the collection is mutable, infers the locus of `POST`.
+  providing the collection is mutable, infers the locus of `POST`
+  requests.
 
-* Beyond these, arbitrary pairs can be defined, with the restriction on
+* Beyond these, arbitrary pairs can be defined, with the restriction of
   a single IRI per relation lifted. Note, however, that there are three
-  reserved relations, discussed later: `docs`, `view` and `contract`.
-  Otherwise, how relations are to be interpreted is application
-  dependant.
+  reserved relations of this class, discussed later: `docs`, `view` and
+  `contract`. Otherwise, how relations are to be interpreted is
+  application dependant.
 
 Note, for the latter, multiple edges under a particular link relation
 ought to be unique. This isn't mandated by the specification, but should
@@ -146,7 +152,7 @@ be enforced by any implementation.
 
 Vertex state is represented as a key-value store. At its simplest, keys
 are just associated with values. However, a variety of type level
-annotations can be augmented to enforce stronger guarantees.
+annotations can be added to enforce increasingly stronger guarantees.
 
 ```abnf
 state        = DQUOTE state-id DQUOTE ":" state-hash
@@ -416,9 +422,9 @@ Note that for collection primitives, the quantifier defaults to `*` --
 any amount -- rather than `{1}`, in the sense that it applies as the
 quantification on the collection's size. (As such, exact quantifiers are
 representative of fixed length collections where all items must be
-present: It is very unlikely that such collections would be useful in
-real life!) Furthermore, the default value for collection primitives is
-not applicable and, if present, should be ignored.
+present; a tuple. It is unlikely that such collections would be useful
+in real life!) Furthermore, the default value for collection primitives
+is not applicable and, if present, should be ignored.
 
 * Genuine subordinates can be typed against a hash of primitive type
   definitions, recursively per the above.
@@ -478,7 +484,7 @@ using the `contract` link relation and supplying the IRI(s) to the code
 the Fielding constraint of "Code on Demand". There is no presumption on
 the language (i.e., JavaScript is not mandated) or mechanisms it employs
 to specify contracts for the client to execute. Despite this
-agnosticism, a common interface is required:
+agnosticism, a common interface is still required:
 
 * The contract should be callable, taking the vertex state as its
   first argument.

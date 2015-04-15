@@ -14,6 +14,10 @@ Broadly, we have an information system on a connected graph. Each vertex
 holds arbitrary state, which can be manipulated in particular ways, per
 the semantics of HTTP[1,2], which is used as the communications medium.
 
+(Note that there is no technical necessity for the graph to be
+connected. However, of course, any non-connected subgraphs would be
+inaccessible and therefore redundant.)
+
 ## HTTP Semantics
 
 The spectrum of operations one would want to perform on an information
@@ -60,15 +64,17 @@ However, there is a problem.
 The HTTP specification expressly forbids caching of `OPTIONS` responses.
 This is a deal breaker as it implies that, using the method in the way
 described here, would incur at least two HTTP requests for every
-resource. Pipelining *may* mitigate that, providing it's supported, but
-shouldn't be relied upon. Moreover, there is real potential for the
-`OPTIONS` body to be simply stripped out by any interposing proxy
-servers.
+resource. Pipelining *may* mitigate the effect of that, providing it's
+supported, but shouldn't be relied upon. Moreover, there is real
+potential for the `OPTIONS` body to be simply stripped out by any
+interposing proxy servers.
 
 While a frustrating state of affairs, the lack of caching is justified:
 
 * The values of the `Allow` header on a resource could easily change
-  without warning.
+  without warning. As these data are outside the entity body, cache
+  validators can't apply and so a client cannot determine when a local
+  copy is dirty (i.e., caching can't work).
 
 * Including a body in the `OPTIONS` response muddies the water with
   respect to the representation of a resource: It is seen as a "side
@@ -271,7 +277,7 @@ least run in a sandboxed environment.
 
 A resource's representation is encapsulated in the entity body of the
 response to a `GET` request. From the above discussion, this
-representation will encode the resource's state and the state (or at
+representation will encode the resource's state and the state of (or at
 least a reference to) any subordinate collection.
 
 When it comes to state, a resource may comprise many data fields. Only
@@ -295,7 +301,7 @@ specified keys don't exist, they are simply ignored. For example:
 
 When a resource has a subordinate collection, then the key query should
 also descend into that collection (presuming the subordinate collection
-is represented).
+is fully represented).
 
 For resources without a subordinate collection, a value query should be
 ignored. Otherwise, the query should be specified according to the
@@ -348,15 +354,15 @@ end-index   = <Collection index>
 Note that collections are considered to be zero-indexed and omitted
 terminal indices in the slice denote the respective extremities of the
 collection. If the `slice` query is omitted, then all results should be
-returned (equivalent to `slice=:`. If slices go out of the bounds of the
-collection, then the intersection (if any) should be returned.
+returned (equivalent to `slice=:`). If slices go out of the bounds of
+the collection, then the intersection (if any) should be returned.
 
 For example:
 
     http://some/collection?slice=1:5
 
 Clearly the key, value and slice queries are orthogonal; that is, they
-can be applied simultaneously -- if that makes sense -- where the value
+can be applied simultaneously -- where it makes sense -- where the value
 query applies to the resource state holistically (regardless of it being
 potentially masked by the key query):
 
