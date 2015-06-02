@@ -858,6 +858,33 @@ would need to be analysed to deduce which collection it applies to. It
 is far from inconceivable that such a disambiguation, based on `POST`
 data alone, would not be possible.
 
+**What is hypr's H Factor[13]?**
+
+1. Link Support
+
+  * `LE` (embedding links): Yes, within the link section, corresponding
+    to respective state items.
+  * `LO` (outbound links): Yes, within the link section, where this is
+    no corresponding state or reserved semantic usage.
+  * `LT` (templated queries): Yes, albeit implicitly as all
+    representations can be queried by their type definition, given
+    client support.
+  * `LN` (non-idempotent updates): Yes, given client support.
+  * `LI` (idempotent updates): Yes, given client support.
+
+2. Control Data Support
+
+  * `CR` (control data for read requests): For hypr resources, this is
+    constant and thus not required; otherwise, it can be explicitly
+    stated for external resources.
+  * `CU` (control data for update requests): For hypr resources, this is
+    constant and thus not required; otherwise, it can be explicitly
+    stated for external resources.
+  * `CM` (control data for interface methods): For hypr resources, this
+    is implied by the graph structure and the `Allow` header; otherwise,
+    it can be explicitly stated for external resources.
+  * `CL` (control data for links): Yes, per the link section.
+
 **Why JavaScript?**
 
 > JavaScript is the one true language.
@@ -871,9 +898,9 @@ in mind, simply to facilitate usage.
 ## Acknowledgements
 
 Per the discussion on [hypermedia](Hypermedia), the best ideas from
-existing representation formats -- particularly Collection+JSON[13] --
+existing representation formats -- particularly Collection+JSON[14] --
 have been considered in hypr's design. Additional kudos should go to
-Leonard Richardson and Mike Amundsen for their book[14] on RESTful web
+Leonard Richardson and Mike Amundsen for their book[15] on RESTful web
 APIs.
 
 Discussion and iteration on hypr's specification was aided by my
@@ -931,9 +958,12 @@ Next > [Procedural-Graph Interface](PGI)
     [Web Linking](http://tools.ietf.org/rfc/rfc5988.txt);
     IETF RFC5988
 
-13. Amundsen, M. (2013)
+13. Amundsen, M. (2010)
+    [H Factor: Hypermedia Types](http://amundsen.com/hypermedia/hfactor/)
+
+14. Amundsen, M. (2013)
     [Collection+JSON - Hypermedia Type](http://amundsen.com/media-types/collection/)
 
-14. Richardson, L. et al (2013)
+15. Richardson, L. et al (2013)
     RESTful Web APIs;
     Sebastopol, CA: O'Reilly
