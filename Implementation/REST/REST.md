@@ -15,8 +15,8 @@ holds arbitrary state, which can be manipulated in particular ways, per
 the semantics of HTTP[1,2], which is used as the communications medium.
 
 (Note that there is no technical necessity for the graph to be
-connected. However, of course, any non-connected subgraphs would be
-inaccessible and therefore redundant.)
+connected. However, of course, any unconnected subgraphs would be, while
+technically routable, undiscoverable and thus redundant.)
 
 ## HTTP Semantics
 

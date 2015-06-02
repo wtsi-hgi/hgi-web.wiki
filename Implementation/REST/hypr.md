@@ -804,6 +804,13 @@ Paginated linked collection:
 
 ## Frequently Asked Questions
 
+**What does "hypr" stand for?**
+
+Originally, it didn't stand for anything; it just (according to its
+author) looked and sounded cool. Since then, we've justified it with a
+recursive backronym: "**h**ypr **y**ields **p**luripotent
+**r**epresentations".
+
 **Why is there no versioning?**
 
 It's not uncommon for document formats to embed within them an
@@ -850,6 +857,16 @@ Specifically, a `POST` on a vertex that admits multiple collections
 would need to be analysed to deduce which collection it applies to. It
 is far from inconceivable that such a disambiguation, based on `POST`
 data alone, would not be possible.
+
+**Why JavaScript?**
+
+> JavaScript is the one true language.
+
+Sarcasm aside (and now we've wiped off the rotten fruit), JavaScript is
+*not* mandated by this specification. However, realistically -- given
+its hegemony in the browser space, which represents a significant vector
+for client development -- hypr has been designed with JavaScript idioms
+in mind, simply to facilitate usage.
 
 ## Acknowledgements
 
