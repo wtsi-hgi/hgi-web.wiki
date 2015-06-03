@@ -344,9 +344,10 @@ also be specified:
     encoded), per [7].
   * Additionally, a regular expression can be used as a subtype to
     specify pattern validation, prepended with a slash character. (The
-    regexp engine is implementation dependent.)
+    regexp engine is implementation dependent, but must minimally
+    support JavaScript's specification[8].)
   * The predefined patterns `iri` and `email` are also defined for
-    IRIs[8] and e-mail addresses[9], respectively.
+    IRIs[9] and e-mail addresses[10], respectively.
 
 * Numeric subtypes:
   * Sets can be specified as `int` or `float`. 
@@ -922,7 +923,7 @@ consumed appropriately. hypr documents lack this because:
 **Why not namespace or use sigils with hypr-specific link relations?**
 
 Using sigils on link relations, to distinguish them from arbitrary
-relations, is the approach that HAL[10] and JSON-LD[11] take; that is,
+relations, is the approach that HAL[11] and JSON-LD[12] take; that is,
 prepending their semantic relations with an underscore or commercial at
 symbol, respectively. An elaboration of this would be to use a more
 developed namespacing scheme, such as `hypr.self`.
@@ -933,7 +934,7 @@ to generic relations. This is not the case: the relations have been
 chosen specifically to be meaningful in a way that should not cause
 conflicts.
 
-(Note also that registered link relations are specified[12] as being a
+(Note also that registered link relations are specified[13] as being a
 string of lowercase alphabetic characters, allowing dots and dashes
 after the initial character. While namespacing is still possible, it
 would specifically forbid the likes of `@self` or `_contract`, etc.)
@@ -947,7 +948,7 @@ would need to be analysed to deduce which collection it applies to. It
 is far from inconceivable that such a disambiguation, based on `POST`
 data alone, would not be possible.
 
-**What is hypr's H Factor[13]?**
+**What is hypr's H Factor[14]?**
 
 1. Link Support
 
@@ -987,9 +988,9 @@ in mind, simply to facilitate usage.
 ## Acknowledgements
 
 Per the discussion on [hypermedia](Hypermedia), the best ideas from
-existing representation formats -- particularly Collection+JSON[14] --
+existing representation formats -- particularly Collection+JSON[15] --
 have been considered in hypr's design. Additional kudos should go to
-Leonard Richardson and Mike Amundsen for their book[15] on RESTful web
+Leonard Richardson and Mike Amundsen for their book[16] on RESTful web
 APIs.
 
 Discussion and iteration on hypr's specification was aided by my
@@ -1028,31 +1029,35 @@ Next > [Procedural-Graph Interface](PGI)
     [Link Relations](http://www.iana.org/assignments/link-relations/link-relations.xhtml);
     IANA Registry
 
-8.  Duerst, M. et al (2005)
+8.  ECMAScript WG (2011)
+    [ECMAScript Language Specification](http://www.ecma-international.org/ecma-262/5.1/);
+    Ecma International, Standard ECMA-262 5.1 Edition (specifically §15.10)
+
+9.  Duerst, M. et al (2005)
     [Internationalized Resource Identifiers (IRIs)](https://tools.ietf.org/rfc/rfc3987.txt);
     IETF RFC3987
 
-9.  Resnick, P. *(eds.)* (2008)
+10. Resnick, P. *(eds.)* (2008)
     [Internet Message Format](https://tools.ietf.org/rfc/rfc5322.txt);
     IETF RFC5322
 
-10. Kelly, M. (2013)
+11. Kelly, M. (2013)
     [HAL - Hypertext Application Language](http://stateless.co/hal_specification.html)
     
-11. Sporny, M. et al (2014)
+12. Sporny, M. et al (2014)
     [JSON-LD 1.0](http://www.w3.org/TR/json-ld/);
     W3C Recommendation
 
-12. Nottingham, M. (2010)
+13. Nottingham, M. (2010)
     [Web Linking](http://tools.ietf.org/rfc/rfc5988.txt);
     IETF RFC5988
 
-13. Amundsen, M. (2010)
+14. Amundsen, M. (2010)
     [H Factor: Hypermedia Types](http://amundsen.com/hypermedia/hfactor/)
 
-14. Amundsen, M. (2013)
+15. Amundsen, M. (2013)
     [Collection+JSON - Hypermedia Type](http://amundsen.com/media-types/collection/)
 
-15. Richardson, L. et al (2013)
+16. Richardson, L. et al (2013)
     RESTful Web APIs;
     Sebastopol, CA: O'Reilly
