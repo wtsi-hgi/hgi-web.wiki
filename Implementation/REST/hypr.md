@@ -994,8 +994,9 @@ Leonard Richardson and Mike Amundsen for their book[16] on RESTful web
 APIs.
 
 Discussion and iteration on hypr's specification was aided by my
-colleagues in the Human Genetics Informatics team at the Wellcome Trust
-Sanger Institute. Specific thanks go to Josh Randall and Irina Colgiu.
+colleagues in the Human Genetics Informatics team and the wider
+informatics community at the Wellcome Trust Sanger Institute. Specific
+thanks go to Josh Randall and Irina Colgiu.
 
 Next > [Procedural-Graph Interface](PGI)
 
