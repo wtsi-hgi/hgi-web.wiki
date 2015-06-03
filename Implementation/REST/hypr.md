@@ -91,7 +91,7 @@ cond-link       = DQUOTE cond-key DQUOTE ":" json-iri
 
 cond-key        = "next" / "prev" / "base"
 
-state-link      = DQUOTE state-key DQUOTE ":" json-iri
+state-link      = DQUOTE state-key DQUOTE ":" link
 
 state-key       = <JSON key matching state key>
 
@@ -100,9 +100,11 @@ collection-link = DQUOTE collection-key DQUOTE ":" json-iri-template
 collection-key  = <JSON key matching state's collection key>
 
 rel-link        = DQUOTE relation DQUOTE ":"
-                  ( json-iri / "[" json-iri *( "," json-iri ) "]" )
+                  ( link / "[" link *( "," link ) "]" )
 
 relation        = <JSON hash key>
+
+link            = json-iri
 ```
 
 Note that while we refer to vertices' edges at a technical level, the
@@ -147,6 +149,93 @@ Otherwise, there are four classes of relation-IRI pair:
 Note, for the latter, multiple edges under a particular link relation
 ought to be unique. This isn't mandated by the specification, but should
 be enforced by any implementation.
+
+#### Foreign Resource Interface
+
+> You need to build a system that is futureproof; it's no good just
+> making a modular system. You need to realise that your system is just
+> going to be a module in some bigger system to come, and so you have to
+> be part of something else, and it's a bit of a way of life.
+> 
+> &mdash; <cite>Tim Berners-Lee</cite>
+
+The above method of defining edges is specific to resources within a
+hypr graph. It is minimal because hypr is designed to infer protocol
+semantics from its graphical structure. However, as part of the wider
+Internet, it would be useful to link with non-hypr resources. To this
+end, foreign resource links can be augmented with metadata to facilitate
+better client control. Specifically, answering the following questions:
+
+* What can be done with the resource? Presumably, it can be fetched,
+  maybe it can also be updated or deleted. This corresponds with the
+  HTTP `Allow` response header and, by encoding this, a client can
+  provide appropriate interfaces. (By encoding this, rather than
+  assuming the foreign server responds with a correct `Allow` header, we
+  save an `OPTIONS` hop and also declare explicitly how a hypr resource
+  can interact with a foreign one.)
+
+* What constraints apply to the resource, when reading or writing? For
+  example, what media type should a client accept, or how should a
+  request be encoded, etc.?
+
+```abnf
+link             =/ foreign-link
+
+foreign-link     =  "{"
+                      DQUOTE "href" DQUOTE ":" json-iri
+                      [ "," DQUOTE "allow" DQUOTE ":" foreign-allow ]
+                      [ "," DQUOTE "accept" DQUOTE ":" foreign-accept ]
+                      [ "," DQUOTE "content" DQUOTE ":" foreign-content ]
+                    "}"
+
+foreign-allow    =  http-method / "[" http-method 1*3( "," http-method ) "]"
+
+http-method      =  DQUOTE ( "GET" / "POST" / "PUT" / "DELETE" ) DQUOTE
+
+foreign-accept   =  media-range
+                 =/ "{"
+                      DQUOTE "type" DQUOTE ":" media-range
+                      [ "," DQUOTE "charset" DQUOTE ":" accept-charset ]
+                      [ "," DQUOTE "encoding" DQUOTE ":" accept-encoding ]
+                      [ "," DQUOTE "language" DQUOTE ":" accept-language ]
+                    "}"
+
+media-range      =  <JSON serialised string, per RFC7231 §5.3.2>
+
+accept-charset   =  <JSON serialised string, per RFC7231 §5.3.3>
+
+accept-encoding  =  <JSON serialised string, per RFC7231 §5.3.4>
+
+accept-language  =  <JSON serialised string, per RFC7231 §5.3.5>
+
+foreign-content  =  content-type
+                 =/ "{"
+                      DQUOTE "type" DQUOTE ":" content-type
+                      DQUOTE "encoding" QUOTE ":" content-encoding ]
+                    "}"
+
+content-type     =  <JSON serialised string, per RFC7321 §3.1.1.1>
+
+content-encoding =  <JSON serialised string, per RFC7321 §3.1.2.2>
+```
+
+If the `allow` value is omitted, then `GET` is assumed. Note that, when
+allowing multiple methods, the JSON array is implied (but not specified)
+as having unique elements.
+
+The `accept` and `content` values mimic a relevant subset of the
+respective `Accept-*` and `Content-*` HTTP headers. If they are omitted,
+or partially specified, then a client is free to defer to its defaults.
+
+The `accept` value implies an allowance for `GET`. If the `allow` value
+exists but does not include `GET`, then the `accept` value should be
+ignored. Similarly, a `content` value implies `PUT` and/or `POST`; in
+which case, the `accept` value must contain at least one of these, else
+it too is to be ignored.
+
+A resource that only allows `DELETE` seems an unlikely scenario, to say
+the least! Nonetheless, it is specifiable, for the sake of completeness.
+`OPTIONS` and `HEAD` support are not required.
 
 ### State
 
@@ -487,7 +576,7 @@ to specify contracts for the client to execute. Despite this
 agnosticism, a common interface is still required:
 
 * The contract should be callable, taking the vertex state as its
-  first argument.
+  primary input.
 
 * The contract should be a predicate and, ideally, also provide a
   channel for signalling errors back to the callee.
@@ -876,13 +965,13 @@ data alone, would not be possible.
 
   * `CR` (control data for read requests): For hypr resources, this is
     constant and thus not required; otherwise, it can be explicitly
-    stated for external resources.
+    stated for foreign resources.
   * `CU` (control data for update requests): For hypr resources, this is
     constant and thus not required; otherwise, it can be explicitly
-    stated for external resources.
+    stated for foreign resources.
   * `CM` (control data for interface methods): For hypr resources, this
     is implied by the graph structure and the `Allow` header; otherwise,
-    it can be explicitly stated for external resources.
+    it can be explicitly stated for foreign resources.
   * `CL` (control data for links): Yes, per the link section.
 
 **Why JavaScript?**
@@ -913,7 +1002,7 @@ Next > [Procedural-Graph Interface](PGI)
 
 1.  Fielding, R. et al (1999)
     [Hypertext Transfer Protocol -- HTTP/1.1](http://tools.ietf.org/rfc/rfc2616.txt);
-    IETF RFC2616
+    IETF RFC2616 (see also RFC7230-7235)
 
 2.  Fielding, R. T. (2000)
     [Architectural Styles and the Design of Network-Based Software Architectures](http://www.ics.uci.edu/~fielding/pubs/dissertation/top.htm);
