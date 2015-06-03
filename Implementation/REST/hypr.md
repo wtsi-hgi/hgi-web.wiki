@@ -686,7 +686,7 @@ vertex's loop must reflect this. For example:
 ```json
 {
   "links": {
-    "self": "/?k=id"
+    "self": "/?select=id"
   }
 }
 ```
@@ -701,9 +701,9 @@ For example:
 ```json
 {
   "links": {
-    "self": "/people?v=(dept=hr)&slice=10:20",
-    "next": "/people?v=(dept=hr)&slice=20:30",
-    "prev": "/people?v=(dept=hr)&slice=0:10"
+    "self": "/people?q=(dept=hr)&slice=10:20",
+    "next": "/people?q=(dept=hr)&slice=20:30",
+    "prev": "/people?q=(dept=hr)&slice=0:10"
   }
 }
 ```
@@ -714,7 +714,7 @@ link on a conditional representation using the `base` relation:
 ```json
 {
   "links": {
-    "self": "/products?k=id,desc&v=(and(cost>=50)(cost<=100))",
+    "self": "/products?select=id,desc&q=(and(cost>=50)(cost<=100))",
     "base": "/products"
   }
 }

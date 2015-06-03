@@ -289,15 +289,16 @@ mechanism for filtering these appropriately is necessary.
 IRI's provide a query component, appended to the logical address, that
 could be standardised to such ends. Specifically, query components are
 conventionally specified as key-value pairs; presuming the resource
-state is ultimately a key-value collection, query keys of `k` (to select
-state keys; cf., SQL's `SELECT` field list) and `v` (to filter state
-values; cf., SQL's `WHERE` clause) can be defined, where appropriate.
+state is ultimately a key-value collection, query keys of `select` (to
+select state keys; cf., SQL's `SELECT` field list) and `q` (to query
+state values; cf., SQL's `WHERE` clause) can be defined, where
+appropriate.
 
 The state key query should be a comma delimited list of required keys.
 If no key query is specified, then all keys should be returned. If
 specified keys don't exist, they are simply ignored. For example:
 
-    http://path/to/resource?k=id,name,mail
+    http://path/to/resource?select=id,name,mail
 
 When a resource has a subordinate collection, then the key query should
 also descend into that collection (presuming the subordinate collection
@@ -332,7 +333,7 @@ apply to the immediate collection, rather than being recursive.
 
 For example:
 
-    http://path/to/collection?v=(and(name~=foo)(not(id<=1)))
+    http://path/to/collection?q=(and(name~=foo)(not(id<=1)))
 
 Furthermore, for collections (full or filtered), it is often useful to
 paginate results rather than returning the full set. Again, it would be
@@ -361,12 +362,12 @@ For example:
 
     http://some/collection?slice=1:5
 
-Clearly the key, value and slice queries are orthogonal; that is, they
-can be applied simultaneously -- where it makes sense -- where the value
-query applies to the resource state holistically (regardless of it being
-potentially masked by the key query):
+Clearly the selection, querying and slice queries are orthogonal; that
+is, they can be applied simultaneously -- where it makes sense -- where
+the querying query applies to the resource state holistically
+(regardless of it being potentially masked by the selection query):
 
-    .../people?k=name,mail&v=(or(dept=hr)(dept=finance))&slice=:10
+    .../people?select=name,mail&q=(or(dept=hr)(dept=finance))&slice=:10
 
 If the query component contains multiple key, value or slice queries,
 then the last (furthest to the right) should be used.
@@ -375,6 +376,12 @@ Note that the IRI query component can only contain a certain range of
 characters, which is further restricted by the conventions of
 subcomponents (hence `and`, rather than LDAP's `&`). Characters outside
 of this range must be percent encoded.
+
+As a linguistic (or customisation) consideration, the tuple of query
+component keys `(select, q, slice)` may be changed to be sensitive to
+its environment. For example, the French equivalent may be
+`(selectionne, interroge, tranche)`. This will be parameterisable, where
+the means of doing so are discussed in the following section.
 
 Next > [hypr: A Hypermedia Type](hypr)
 
