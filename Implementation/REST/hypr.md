@@ -720,6 +720,21 @@ link on a conditional representation using the `base` relation:
 }
 ```
 
+## Media Type Parameters
+
+The media type takes the following parameters:
+
+* `charset` (optional): Definitively specify the document's character
+  encoding, overriding any internal definition.
+
+* `qkeys` (optional): Override the default query component key tuple
+  (i.e., `(select, q, slice)`). All keys must appear, following the same
+  ordering.
+
+For example:
+
+    application/vnd.hypr; charset=utf8; qkeys=(k,v,slice)
+
 ## Examples
 
 Minimal:
