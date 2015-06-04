@@ -56,7 +56,7 @@ possibility of a non-trivial entity body.
 It is sometimes discussed that this body could be used to provide
 additional information that is relevant to the resource's options (e.g.,
 resource schema, such that `POST` requests can be correctly formed).
-Indeed, this appears to be the perfect channel to represent such
+Indeed, this *appears* to be the perfect channel to represent such
 information.
 
 However, there is a problem.
@@ -369,8 +369,8 @@ the querying query applies to the resource state holistically
 
     .../people?select=name,mail&q=(or(dept=hr)(dept=finance))&slice=:10
 
-If the query component contains multiple key, value or slice queries,
-then the last (furthest to the right) should be used.
+If the query component contains multiple selection, querying or slice
+queries, then the last (furthest to the right) should be used.
 
 Note that the IRI query component can only contain a certain range of
 characters, which is further restricted by the conventions of
@@ -379,9 +379,9 @@ of this range must be percent encoded.
 
 As a linguistic (or customisation) consideration, the tuple of query
 component keys `(select, q, slice)` may be changed to be sensitive to
-its environment. For example, the French equivalent may be
-`(selectionne, interroge, tranche)`. This will be parameterisable, where
-the means of doing so are discussed in the following section.
+the environment. For example, the French equivalent may be
+`(selectionne, interroge, tranche)`. This will be parameterisable; where
+the means of doing so will be discussed in the following section.
 
 Next > [hypr: A Hypermedia Type](hypr)
 

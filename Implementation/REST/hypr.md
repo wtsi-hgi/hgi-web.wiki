@@ -244,22 +244,23 @@ are just associated with values. However, a variety of type level
 annotations can be added to enforce increasingly stronger guarantees.
 
 ```abnf
-state        = DQUOTE state-id DQUOTE ":" state-hash
+state        =  DQUOTE state-id DQUOTE ":" state-hash
 
-state-id     = "state"
+state-id     =  "state"
 
-state-hash   = "{" element *( "," element ) "}"
+state-hash   =  "{" element *( "," element ) "}"
 
-element      = DQUOTE state-key DQUOTE ":" element-data
+element      =  DQUOTE state-key DQUOTE ":" element-data
 
-state-key    = <JSON hash key>
+state-key    =  <JSON hash key>
 
-element-data = "{"
-                 DQUOTE "value" DQUOTE ":" json-value
-                 [ "," type-def ]
-               "}"
+element-data =  json-value
+             =/ "{"
+                  DQUOTE "value" DQUOTE ":" json-value
+                  [ "," type-def ]
+                "}"
 
-json-value   = <Any valid JSON>
+json-value   =  <Any valid JSON>
 ```
 
 Note that the entire state section is optional, but if it exists, it
@@ -269,9 +270,7 @@ valid state.)
 An element's value can be arbitrary, but should always match its type
 (if present). A state element without a type definition should be
 considered immutable and inherit its type from its JSON primitive type.
-This is clearly limiting, but allowed. (No syntactic sugar is defined to
-collapse the value directly against its parent key; this is so all state
-elements have a transparent interface.)
+This is clearly limiting, but allowed.
 
 If there is a collection element -- i.e., where the state key matches a
 link relation with a templated IRI -- then its value must be a
@@ -441,7 +440,7 @@ numeric-st  =  set [ range ]
 
 set         =  "int" / "float"
 
-range       =  interval [ stepping ]
+range       =  interval [ "/" stepping ]
 
 interval    =  ( "[" / "(" ) [ min ] "," [ max ] ( "]" / ")" )
 
@@ -451,7 +450,7 @@ min         =  <Serialised numeric expression>
 max         =  <Serialised numeric expression>
             ;  >= min
 
-stepping    =  "/" <Serialised numeric expression>
+stepping    =  <Serialised numeric expression>
             ;  > 0 && finite min && <= max - min
 ```
 
@@ -580,7 +579,7 @@ agnosticism, a common interface is still required:
   primary input.
 
 * The contract should be a predicate and, ideally, also provide a
-  channel for signalling errors back to the callee.
+  channel for signalling errors back to the caller.
 
 * If the environment allows it, contracts should be pure functions
   (i.e., not allowing side effects); otherwise, the client should at
@@ -980,10 +979,10 @@ data alone, would not be possible.
 2. Control Data Support
 
   * `CR` (control data for read requests): For hypr resources, this is
-    constant and thus not required; otherwise, it can be explicitly
+    implied and thus not required; otherwise, it can be explicitly
     stated for foreign resources.
   * `CU` (control data for update requests): For hypr resources, this is
-    constant and thus not required; otherwise, it can be explicitly
+    implied and thus not required; otherwise, it can be explicitly
     stated for foreign resources.
   * `CM` (control data for interface methods): For hypr resources, this
     is implied by the graph structure and the `Allow` header; otherwise,
