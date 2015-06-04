@@ -1000,6 +1000,18 @@ its hegemony in the browser space, which represents a significant vector
 for client development -- hypr has been designed with JavaScript idioms
 in mind, simply to facilitate usage.
 
+**Isn't hypr's typing syntax a bit complex?**
+
+The type annotation syntax has been designed with progressive
+enhancement in mind. That is, the degree of expressiveness is the
+developer's prerogative, while accommodating a high degree of fidelity,
+should it be required.
+
+Unfortunately, there are no widely-used type checking or annotation
+conventions in use with (plain) JavaScript or JSON, which is why we've
+invented our own. However, we have tried to strike a balance between
+familiarity, brevity and functionality.
+
 ## Acknowledgements
 
 Per the discussion on [hypermedia](Hypermedia), the best ideas from
