@@ -644,11 +644,12 @@ module.exports = function(state, callback) {
 ```
 
 The contract resource would need to signal how a client is to interpret
-and execute it within its response. The `Content-Type` header would be
+and execute it within its response. Its `Content-Type` header would be
 appropriate, providing it can specify the necessary fidelity (e.g.,
 `application/javascript` can't currently be parameterised to indicate
 CommonJS modules). In the event that such information cannot be
-conveyed, service implementers must document their conventions.
+conveyed, the resource's media type must instead be parameterised to
+express the interface for the client (see later).
 
 ### Human Consumption
 
@@ -784,6 +785,27 @@ ultimately inherit the operations implied against them from their base
 representation. The semantics of which should follow per the previous
 section.
 
+### Failure Representation
+
+To represent HTTP errors (i.e., 4XX or 5XX status codes), we return a
+very simple representation consisting of the request's loop and a
+single, textual (but otherwise untyped and immutable) state element of
+`error`, which gives a human-readable description of the failure. The
+HTTP status code is not encoded into the representation as this --
+amongst other metadata -- can be got directly from the response headers.
+
+For example, presuming a `404 Not Found` status:
+
+```json
+{
+  "links": { "self": "/this/is/not/the/resource/you/are/looking/for" },
+  "state": { "error": "Resource not found." }
+}
+```
+
+If the server does not set the status code correctly, then this ought to
+be interpreted as a successful (i.e., genuine) representation.
+
 ## Media Type Parameters
 
 The media type takes the following parameters:
@@ -794,6 +816,9 @@ The media type takes the following parameters:
 * `qkeys` (optional): Override the default query component key tuple
   (i.e., `(select, q, slice)`). All keys must appear, following the same
   ordering.
+
+* `interface` (optional): Specify any conditions on the client required
+  to invoke contract code. (**TODO: This needs more thought...**)
 
 * `ext` (optional): A comma delimited list of semantic and syntactic
   hypr extensions applicable to the document. (Note that a registry of
