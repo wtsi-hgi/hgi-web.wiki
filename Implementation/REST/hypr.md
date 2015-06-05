@@ -31,7 +31,8 @@ To summarise:
   be worth the effort.)
 
 Once matured, a formal specification will be written and registered with
-the IANA, initially using the media type `application/vnd.hypr`.
+the IANA, initially using the media type `application/vnd.hypr`, with
+the ultimate intent of standardisation to `application/hypr`.
 
 ## General Structure
 
@@ -719,6 +720,70 @@ link on a conditional representation using the `base` relation:
 }
 ```
 
+#### Conditional Updates
+
+**TODO: PUT/POST should respect the query conditions, where it makes
+sense; cf. SQL `UPDATE ... WHERE`. (What about DELETE?)**
+
+#### Query Persistence
+
+It may be useful to create resources that persist queries against
+another resource (cf. SQL views). This can save recreating complex logic
+and mitigates against any address length limits imposed by browsers or
+other clients.
+
+(Note that the original HTTP specification does not specify a maximum
+IRI length, but allows the server to respond with a `414 Request-URI Too
+Long` error code if it cannot handle it. The refreshed specification
+recommends a maximum of 8KB. In reality, as of writing, browsers and
+search engines support up to 2KB.)
+
+This can be done in a similar way to how symlinking is proposed: The
+`self` link must contain a non-trivial query component and, importantly,
+its logical address must differ from the request IRI; additionally, the
+representation should return no state (a normal query would always
+contain a state section).
+
+For example, say the representation of a resource at `/depts/hr` was as
+follows:
+
+```json
+{
+  "links": {
+    "self": "/people?q=(dept=hr)"
+  }
+}
+```
+
+The server can then "do the right thing" and serve the appropriate
+conditional representation. (Ideally, this would *not* induce a `302
+Found` redirect.) Furthermore, persistent query resources (PQR) should
+be transparent to additional queries -- i.e., acting as though it were a
+normal hypr resource -- effectively making them chainable by
+conjunction.
+
+Continuing the example, a resource at `/depts/hr/managers` may be
+represented as:
+
+```json
+{
+  "links": {
+    "self": "/depts/hr?q=(not(staff=null))&select=name,mail"
+  }
+}
+```
+
+Note that the edges to these vertices ought to be represented somewhere
+within the graph, otherwise the resources would be undiscoverable. For
+instance, the `/depts/hr` representation could have a `managers` link
+relation that points to `/depts/hr/managers`.
+
+Thus, links in a PQR should augment (and override) those in the
+representation it's querying against. This also implies that PQRs can
+ultimately inherit the operations implied against them from their base
+representation. The semantics of which should follow per the previous
+section.
+
 ## Media Type Parameters
 
 The media type takes the following parameters:
@@ -730,11 +795,17 @@ The media type takes the following parameters:
   (i.e., `(select, q, slice)`). All keys must appear, following the same
   ordering.
 
+* `ext` (optional): A comma delimited list of semantic and syntactic
+  hypr extensions applicable to the document. (Note that a registry of
+  extensions and an acceptance policy will be needed in some capacity.)
+
 For example:
 
     application/vnd.hypr; charset=utf8; qkeys=(k,v,slice)
 
 ## Examples
+
+**TODO: Update these**
 
 Minimal:
 
@@ -988,6 +1059,8 @@ data alone, would not be possible.
     is implied by the graph structure and the `Allow` header; otherwise,
     it can be explicitly stated for foreign resources.
   * `CL` (control data for links): Yes, per the link section.
+
+i.e., Support ALL the things!
 
 **Why JavaScript?**
 
