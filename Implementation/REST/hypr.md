@@ -115,10 +115,10 @@ When a vertex's loop differs from the request IRI, this should indicate
 a symbolic link. This ought to be picked up by the server, before
 reaching the client. How it responds to this inconsistency is
 implementation dependant, however ultimately the representation response
-should be that of the loop IRI. This can be done via an HTTP `302 Found`
-redirect, or by simply supplanting the terminal vertex's representation
-in the same hop. Any state data or non-loops in a symlink vertex should
-be ignored.
+should be that of the loop IRI. This can be done via an appropriate HTTP
+redirect (i.e., `303 See Other`, or `302 Found`), or by simply
+supplanting the terminal vertex's representation in the same hop. Any
+state data or non-loops in a symlink vertex should be ignored.
 
 (Note that there is an argument for the vertex's loop to be a fully
 qualified IRL, rather than an arbitrary IRI. Part of its purpose is to
@@ -258,7 +258,7 @@ state-key    =  <JSON hash key>
 element-data =  json-value
              =/ "{"
                   DQUOTE "value" DQUOTE ":" json-value
-                  [ "," type-def ]
+                  "," type-def
                 "}"
 
 json-value   =  <Any valid JSON>
@@ -345,7 +345,7 @@ also be specified:
   * Additionally, a regular expression can be used as a subtype to
     specify pattern validation, prepended with a slash character. (The
     regexp engine is implementation dependent, but must minimally
-    support JavaScript's specification[8].)
+    support JavaScript's capabilities[8].)
   * The predefined patterns `iri` and `email` are also defined for
     IRIs[9] and e-mail addresses[10], respectively.
 
@@ -399,10 +399,10 @@ Tenths from 0 up to, but excluding, 1:
     primitive: number
     subtype:   float[0,1)/0.1
 
-Gaussian integers [for example's sake, only!]:
+Normalised Gaussian integers [for example's sake, only!]:
 
     primitive: text
-    subtype:   /^(0|(-?[1-9]\d*i?)|(-?[1-9]\d*[+-][1-9]\d*i))$
+    subtype:   /^(0|-?([1-9]\d*|(([1-9]\d*[+-])?([2-9]?|[1-9]\d+)i)))$
 
 The range of subtypes may be extended, whereas primitive types are
 fixed. The above is formally defined as follows:
@@ -541,7 +541,7 @@ coll-key       =  <JSON key matching collection's state key>
 Thus the final type definition is specified as follows:
 
 ```abnf
-type-def = DQUOTE "type" DQUOTE ":" definition
+type-def   = DQUOTE "type" DQUOTE ":" definition
 
 definition = "{"
                major-type
@@ -721,6 +721,11 @@ link on a conditional representation using the `base` relation:
 }
 ```
 
+If the conditional representation contains no state, then the `state`
+section should be omitted from the response (rather than an illegal,
+empty state). Alternatively, the server may respond with `204 No
+Content`, if that makes more sense.
+
 #### Conditional Updates
 
 **TODO: PUT/POST should respect the query conditions, where it makes
@@ -757,9 +762,9 @@ follows:
 ```
 
 The server can then "do the right thing" and serve the appropriate
-conditional representation. (Ideally, this would *not* induce a `302
-Found` redirect.) Furthermore, persistent query resources (PQR) should
-be transparent to additional queries -- i.e., acting as though it were a
+conditional representation. (Ideally, this would *not* induce an HTTP
+redirect.) Furthermore, persistent query resources (PQR) should be
+transparent to additional queries -- i.e., acting as though it were a
 normal hypr resource -- effectively making them chainable by
 conjunction.
 
@@ -787,7 +792,7 @@ section.
 
 ### Failure Representation
 
-To represent HTTP errors (i.e., 4XX or 5XX status codes), we return a
+To represent HTTP errors (i.e., 4xx or 5xx status codes), we return a
 very simple representation consisting of the request's loop and a
 single, textual (but otherwise untyped and immutable) state element of
 `error`, which gives a human-readable description of the failure. The
@@ -845,15 +850,16 @@ type information). For example:
 ```
 
 That is, `PUT` and `POST` resources must accept `application/json`
-requests. They may also accept `application/x-www-form-urlencoded`
-requests, at the implementation's discretion.
+requests. The primitive type of the data values, in the JSON response,
+must match their definition per the request (i.e., before "proper" type
+checking is performed). Resources may also, optionally, accept
+`application/x-www-form-urlencoded` requests, at the implementation's
+discretion.
 
 A `PUT` or `POST` request must fail with a `400 Bad Request` error if:
 
 * The request omits any state that is defined to be mandatory.
-
 * The request fails type checking in any other way.
-
 * Any programmatic contracts applied against the request return false.
 
 If a `PUT` or `POST` request is made that attempts to change immutable
@@ -865,7 +871,7 @@ or undefined data, then the server has the option to:
   aggressive" from a UX point of view!
 
 * A better option -- presuming a client were built in such a way to
-  minimise this occurrence -- would be to fail with a 4XX error. This
+  minimise this occurrence -- would be to fail with a 4xx error. This
   should probably again be the generic `400 Bad Request` error; however,
   `405 Method Not Allowed` and `409 Conflict` *may* be appropriate
   (although run the risk of being confused with an unsupported method or
@@ -1181,12 +1187,14 @@ in mind, simply to facilitate usage.
 The type annotation syntax has been designed with progressive
 enhancement in mind. That is, the degree of expressiveness is the
 developer's prerogative, while accommodating a high degree of fidelity,
-should it be required.
+should it be required. 
 
 Unfortunately, there are no widely-used type checking or annotation
 conventions in use with (plain) JavaScript or JSON, which is why we've
 invented our own. However, we have tried to strike a balance between
-familiarity, brevity and functionality.
+familiarity, brevity and functionality. Representations are largely for
+machine consumption and generation, but have nonetheless been designed
+to be tractable to human users.
 
 ## Acknowledgements
 
