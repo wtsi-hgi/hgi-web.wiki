@@ -379,9 +379,10 @@ of this range must be percent encoded.
 
 As a linguistic (or customisation) consideration, the tuple of query
 component keys `(select, q, slice)` may be changed to be sensitive to
-the environment. For example, the French equivalent may be
-`(selectionne, interroge, tranche)`. This will be parameterisable; where
-the means of doing so will be discussed in the following section.
+the environment. For example, the French equivalent may [n.b., the
+author doesn't speak French] be `(selectionne, interroge, tranche)`.
+This will be parameterisable; where the means of doing so will be
+discussed in the following section.
 
 Next > [hypr: A Hypermedia Type](hypr)
 

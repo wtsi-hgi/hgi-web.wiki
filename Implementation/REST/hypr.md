@@ -804,7 +804,8 @@ For example, presuming a `404 Not Found` status:
 ```
 
 If the server does not set the status code correctly, then this ought to
-be interpreted as a successful (i.e., genuine) representation.
+be interpreted as a successful (i.e., genuine, albeit immutable)
+representation.
 
 ## Media Type Parameters
 
@@ -867,8 +868,8 @@ or undefined data, then the server has the option to:
   minimise this occurrence -- would be to fail with a 4XX error. This
   should probably again be the generic `400 Bad Request` error; however,
   `405 Method Not Allowed` and `409 Conflict` *may* be appropriate
-  (although run the risk with being confused with an unsupported method
-  or edit conflict, respectively).
+  (although run the risk of being confused with an unsupported method or
+  edit conflict, respectively).
 
 Note that if data that is defined to be immutable is missing from the
 request, then that *should* be ignored by the server, regardless of the
@@ -908,7 +909,7 @@ As such, `LINK` and `UNLINK` request support is not defined.
 
 ## Examples
 
-**TODO: Update these to correspond with new stuff**
+**TODO: Update these to correspond with the new stuff**
 
 Minimal:
 
