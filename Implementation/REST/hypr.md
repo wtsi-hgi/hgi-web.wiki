@@ -709,6 +709,12 @@ For example:
 }
 ```
 
+Note that, clearly, collection vertices must be indexed consistently for
+slicing to work. How this is done is up to the server implementation
+(transparent to any client), but should ultimately rely on static vertex
+metadata, rather than something internal to its state (e.g., creation
+time or IRI, as opposed to some arbitrary field).
+
 The server may optionally -- but preferably -- include an unfiltered
 link on a conditional representation using the `base` relation:
 
@@ -722,14 +728,38 @@ link on a conditional representation using the `base` relation:
 ```
 
 If the conditional representation contains no state, then the `state`
-section should be omitted from the response (rather than an illegal,
-empty state). Alternatively, the server may respond with `204 No
-Content`, if that makes more sense.
+section should be omitted from the response (rather than supplying an
+illegal, empty state). Alternatively, the server may respond with `204
+No Content`, if that makes more sense.
 
 #### Conditional Updates
 
-**TODO: PUT/POST should respect the query conditions, where it makes
-sense; cf. SQL `UPDATE ... WHERE`. (What about DELETE?)**
+It would be nice to have an analogue to SQL's `UPDATE...WHERE` clause,
+but it wouldn't make sense within this model. That is because the
+querying operates at a resource level (i.e., vertices), rather than at
+the state level; it just uses state to drive the query.
+
+For example, in a relational database, you cannot update a selection of
+tables based on their shared content in a single operation. You update a
+*single* table, based on record content (as records are homogeneous).
+While resources that are part of a collection will be homogeneous, in
+general this is not true and resources are otherwise designed to be
+independent key-value stores.
+
+Thus, to conditionally update a collection of vertices, one would have
+to do so from within the client by filtering the collection (i.e., a
+conditional representation of the collection's parent vertex) and then
+applying a `PUT` (or `DELETE`) against each vertex in the result set, in
+turn. (That said, it would be advantageous for clients to implement such
+functionality.)
+
+That notwithstanding, a `PUT`, `POST` or `DELETE` request against a
+conditional representation of a resource should act against the holistic
+resource (i.e., as though no query were applied). The caveat being if a
+selection query masks mandatory state, then the server must not allow
+respective `PUT` and/or `POST` requests -- as not enough information
+will be available for them to be correctly formed -- by removing them
+from the `Allow` response header in that instance.
 
 #### Query Persistence
 
@@ -747,8 +777,8 @@ search engines support up to 2KB.)
 This can be done in a similar way to how symlinking is proposed: The
 `self` link must contain a non-trivial query component and, importantly,
 its logical address must differ from the request IRI; additionally, the
-representation should return no state (a normal query would always
-contain a state section).
+representation should contain no state section (although this doesn't
+differ from a query that returns no results).
 
 For example, say the representation of a resource at `/depts/hr` was as
 follows:
