@@ -292,9 +292,15 @@ template key. For example:
 }
 ```
 
+**TODO: Collection could be an array of objects, where tag matches
+object key (nothing to stop duplicates); or an object, with key matching
+tag (duplicates state recursively).**
+
 Here `collection` has been chosen as the collection element key, however
 it can be arbitrary and should be chosen to avoid collisions with other
-state elements while, ideally, remaining meaningful.
+state elements while, ideally, remaining meaningful (e.g., the same as
+the IRI's basename would probably be appropriate; `people` in this
+example).
 
 Thus collections are minimally embedded into vertices, insofar as only
 enough information is present to be able to dereference (and, discussed
@@ -313,10 +319,11 @@ client could render a slider widget rather than a plain text input.
 
 JSON only admits a handful of primitive types: null, Unicode strings
 (usually encoded in UTF-8, but this is not a requirement), numbers
-(double precision floating point) and Booleans; with syntax for arrays
-(indexed collections) and objects (hashed collections). To meet the
-complexity of our typing system, we must therefore overload what we have
-by subtyping/parameterising wherever necessary:
+(again, usually but not necessarily double precision floating point) and
+Booleans; with syntax for arrays (indexed collections) and objects
+(hashed collections). To meet the complexity of our typing system, we
+must therefore overload what we have by subtyping (parameterising)
+wherever necessary:
 
 Primitive   | JSON Primitive | Subtype
 ----------- | -------------- | ----------------------
@@ -326,7 +333,7 @@ Numeric     | Number         | (Set; Range; Stepping)
 Temporal    | String         | Date-Time
 Logical     | Boolean        |
 Enumeration | Collection     |
-Raw         | String         | Media Type
+Raw         | String         | Media Type + Encoding
 
 Note that parenthetical subtypes are considered optional enhancements;
 for example, a string could come with a regular expression. Furthermore,
@@ -340,8 +347,8 @@ also be specified:
 
 * Textual subtypes:
   * Temporal data as `datetime`, per ISO 8601[6].
-  * Raw data as its IANA media type (note that raw data must be base64
-    encoded), per [7].
+  * Raw data as its IANA media type, per [7], with its encoding scheme
+    (if omitted, base64 is assumed).
   * Additionally, a regular expression can be used as a subtype to
     specify pattern validation, prepended with a slash character. (The
     regexp engine is implementation dependent, but must minimally
@@ -361,7 +368,7 @@ also be specified:
 If a subtype is not specified, then the semantics of the JSON primitive
 type take effect. Note also that it's unlikely that a `null` type would
 ever be needed in practice (as opposed to just omitting the data
-element).
+element from the state).
 
 The following serve to illustrate various examples:
 
@@ -405,7 +412,7 @@ Normalised Gaussian integers [for example's sake, only!]:
     subtype:   /^(0|-?([1-9]\d*|(([1-9]\d*[+-])?([2-9]?|[1-9]\d+)i)))$
 
 The range of subtypes may be extended, whereas primitive types are
-fixed. The above is formally defined as follows:
+obviously fixed. The above is formally defined as follows:
 
 ```abnf
 type        =  DQUOTE primitive DQUOTE
@@ -428,12 +435,17 @@ subtype     =  DQUOTE textual-st DQUOTE
             =/ DQUOTE numeric-st DQUOTE
 
 textual-st  =  "datetime"
-            =/ media-type
+            =/ media-type [ ";" encoding ]
             =/ "iri"
             =/ "email"
             =/ "/" regexp
 
 media-type  =  <IANA registered media type>
+
+encoding    =  "base64" / "percent" / "raw"
+            ;  Base64 encoding
+            ;  Percent encoding, per RFC1738
+            ;  No encoding
 
 regexp      =  <Serialised regular expression>
 
@@ -502,8 +514,8 @@ hidden from user consumption.
 Note that something cannot be immutable *and* quantified as mandatory!
 
 The above enables rich typing on scalar data and homogeneous collections
-thereof, which are embedded with the vertex's state. However, it is also
-necessary to type subordinate vertex collections. These come in two
+thereof, which are embedded within the vertex's state. However, it is
+also necessary to type subordinate vertex collections. These come in two
 flavours: genuine subordinates and linked collections. Both can be
 accommodated with a new primitive type of `collection` and a suitably
 defined subtype.
@@ -515,6 +527,9 @@ representative of fixed length collections where all items must be
 present; a tuple. It is unlikely that such collections would be useful
 in real life!) Furthermore, the default value for collection primitives
 is not applicable and, if present, should be ignored.
+
+**TODO: State embedding for both subtypes, using links to infer linked
+collections... i.e. value contains subordinate type??**
 
 * Genuine subordinates can be typed against a hash of primitive type
   definitions, recursively per the above.
@@ -847,7 +862,7 @@ representation.
 The media type takes the following parameters:
 
 * `charset` (optional): Definitively specify the document's character
-  encoding, overriding any internal definition.
+  encoding, overriding any internal definition (default to UTF-8).
 
 * `qkeys` (optional): Override the default query component key tuple
   (i.e., `(select, q, slice)`). All keys must appear, following the same
@@ -857,7 +872,7 @@ The media type takes the following parameters:
   to invoke contract code. **TODO: This needs more thought...**
 
 * `ext` (optional): A comma delimited list of semantic and syntactic
-  hypr extensions applicable to the document. (Note that a registry of
+  hypr extensions applicable to the resource. (Note that a registry of
   extensions and an acceptance policy will be needed in some capacity.)
 
 For example:
@@ -1141,9 +1156,9 @@ consumed appropriately. hypr documents lack this because:
 
 * While nothing precludes future changes to the specification, it has
   been designed to have a broad remit. Nonetheless, should changes
-  occur, these ought to manifest themselves as extensions. Only under
-  critical circumstances will features be deprecated and this will apply
-  retroactively.
+  occur, these ought to manifest themselves as extensions (signalled via
+  a resource's media type parameter). Only under critical circumstances
+  will features be deprecated and this will apply retroactively.
 
 **Why not namespace or use sigils with hypr-specific link relations?**
 
