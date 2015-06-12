@@ -74,9 +74,7 @@ be arbitrary. Although, as discussed later, some link relations have
 semantic meaning within hypr documents:
 
 ```abnf
-edges           = DQUOTE edge-id DQUOTE ":" edge-hash
-
-edge-id         = "links"
+edges           = DQUOTE "links" DQUOTE ":" edge-hash
 
 edge-hash       = "{"
                     self-link 
@@ -101,7 +99,7 @@ collection-link = DQUOTE collection-key DQUOTE ":" json-iri-template
 collection-key  = <JSON key matching state's collection key>
 
 rel-link        = DQUOTE relation DQUOTE ":"
-                  ( link / "[" link *( "," link ) "]" )
+                  ( link / "[" link 1*( "," link ) "]" )
 
 relation        = <JSON hash key>
 
@@ -245,9 +243,7 @@ are just associated with values. However, a variety of type level
 annotations can be added to enforce increasingly stronger guarantees.
 
 ```abnf
-state        =  DQUOTE state-id DQUOTE ":" state-hash
-
-state-id     =  "state"
+state        =  DQUOTE "state" DQUOTE ":" state-hash
 
 state-hash   =  "{" element *( "," element ) "}"
 
@@ -255,13 +251,21 @@ element      =  DQUOTE state-key DQUOTE ":" element-data
 
 state-key    =  <JSON hash key>
 
-element-data =  json-value
+element-data =  element-val
              =/ "{"
-                  DQUOTE "value" DQUOTE ":" json-value
-                  "," type-def
+                  DQUOTE "value" DQUOTE ":" element-val ","
+                  type-def
                 "}"
 
-json-value   =  <Any valid JSON>
+element-val  =  <Any valid JSON> / collection
+             ;  n.b., "Any valid JSON" also covers arrays and objects
+
+collection   =  "[" [ coll-val *( "," coll-val ) ] "]"
+             ;  n.b., the JSON array must be homogenous (or empty)
+
+coll-val     =  json-string / vertex
+
+json-string  =  <JSON string>
 ```
 
 Note that the entire state section is optional, but if it exists, it
@@ -289,9 +293,7 @@ collections of...) must be set by the server; either globally or at a
 resource level. When the embedding depth reaches zero, then the
 representation should switch to the simplex representation. For example,
 a depth of one would embed the first level of subordinates in their
-entirety, but second level collections would be represented in simplex
-(thus they can be dereferenced, but not manipulated or inspected until
-doing so).
+entirety, but second level collections would be represented in simplex.
 
 Server implementations may wish to specify a means for limitless
 embedding -- i.e., as collections are guaranteed to not contain
@@ -307,7 +309,7 @@ is necessarily of the same type, this would be at the expense of
 duplicating information. While the bandwidth impact of doing so may be
 mitigated by HTTP compression, this redundantly complicates the
 representation. To resolve this -- and the related problem of not
-supplying *enough* type information for simplex embedding -- the
+supplying enough type information for simplex embedding -- the
 subordinate type is lifted out from the embedded state and represented
 in the collection's subtype.
 
@@ -404,8 +406,8 @@ minimal representation which may be appropriate in read-only scenarios.
 }
 ```
 
-Here `collection` has been chosen as the collection element key for
-clarity, however it can be arbitrary and should be chosen to avoid
+Here, `collection` has been chosen as the collection element key for
+clarity. However it can be arbitrary and should be chosen to avoid
 collisions with other state elements while, ideally, remaining
 meaningful (e.g., the same as the IRI's basename would probably be
 appropriate; `people` in this example seems fitting).
@@ -414,7 +416,8 @@ When collections are only minimally embedded into vertices (i.e., the
 simplex case, when only enough information is present to dereference) it
 is clearly inapplicable for key queries to descend into them. However,
 the presence of a collection should always be transparent to the query
-(i.e., it is always present in the representation).
+(i.e., it is always present in the representation, at all embedding
+depths).
 
 #### Type Definitions
 
@@ -461,7 +464,8 @@ also be specified:
     regexp engine is implementation dependent, but must minimally
     support JavaScript's capabilities[8].)
   * The predefined patterns `iri` and `email` are also defined for
-    IRIs[9] and e-mail addresses[10], respectively.
+    IRIs[9] and e-mail addresses[10], respectively. This is largely for
+    the client's benefit.
 
 * Numeric subtypes:
   * Sets can be specified as `int` or `float`. 
@@ -536,8 +540,6 @@ kv-pair     =  DQUOTE key DQUOTE ":" json-string
 
 key         =  <JSON hash key>
 
-json-string =  <JSON string>
-
 subtype     =  DQUOTE textual-st DQUOTE
             =/ DQUOTE numeric-st DQUOTE
 
@@ -550,9 +552,9 @@ textual-st  =  "datetime"
 media-type  =  <IANA registered media type>
 
 encoding    =  "base64" / "percent" / "raw"
-            ;  Base64 encoding
-            ;  Percent encoding, per RFC1738
-            ;  No encoding
+            ;  base64 encoding
+            ;  percent encoding, per RFC1738
+            ;  no encoding
 
 regexp      =  <Serialised regular expression>
 
@@ -618,14 +620,16 @@ mutability) to provide UX context to the client (cf. HTML's `label`
 element); non-typed elements or label-less elements should probably be
 hidden from user consumption.
 
-Note that something cannot be immutable *and* quantified as mandatory!
+Note that immutability does not imply necessity, but any quantification
+should be ignored in requests, as it cannot be satisfied by a client.
 
 The above enables rich typing on scalar data and homogeneous collections
 thereof, which are embedded within the vertex's state. However, it is
-also necessary to type subordinate vertex collections. These come in two
-flavours: genuine subordinates and linked collections. Both can be
-accommodated with a new primitive type of `collection` and a suitably
-defined subtype.
+also necessary to type subordinate vertex (i.e., heterogeneous)
+collections. These come in two flavours: genuine subordinates and linked
+collections. Both can be accommodated with a new primitive type of
+`collection` and a suitably defined subtype, which we introduced
+earlier.
 
 Note that for collection primitives, the quantifier defaults to `*` --
 any amount -- rather than `{1}`, in the sense that it applies as the
@@ -634,9 +638,6 @@ representative of fixed length collections where all items must be
 present; a tuple. It is unlikely that such collections would be useful
 in real life!) Furthermore, the default value for collection primitives
 is not applicable and, if present, should be ignored.
-
-**TODO: State embedding for both subtypes, using links to infer linked
-collections... i.e. value contains subordinate type??**
 
 * Genuine subordinates can be typed against a hash of primitive type
   definitions, recursively per the above.
@@ -814,6 +815,9 @@ vertex's loop must reflect this. For example:
 }
 ```
 
+(n.b., For the sake of brevity, the `state` section in this and all
+other examples within this section have been omitted.)
+
 In the case of slicing, `next` and `prev` relations must be inserted by
 the server, where appropriate, maintaining the (normalised) values of
 any other queries. It is the server's responsibility to calculate
@@ -960,10 +964,6 @@ For example, presuming a `404 Not Found` status:
 }
 ```
 
-If the server does not set the status code correctly, then this ought to
-be interpreted as a successful (i.e., genuine, albeit immutable)
-representation.
-
 ## Media Type Parameters
 
 The media type takes the following parameters:
@@ -976,11 +976,12 @@ The media type takes the following parameters:
   ordering.
 
 * `interface` (optional): Specify any conditions on the client required
-  to invoke contract code. **TODO: This needs more thought...**
+  to invoke contract code. **TODO: This still needs more thought...**
 
 * `ext` (optional): A comma delimited list of semantic and syntactic
   hypr extensions applicable to the resource. (Note that a registry of
-  extensions and an acceptance policy will be needed in some capacity.)
+  extensions and an acceptance policy will thus be needed in some
+  capacity.)
 
 For example:
 
@@ -995,7 +996,7 @@ type information). For example:
 
 ```json
 {
-  "id": 1234,
+  "id":   1234,
   "name": "foo",
   "mail": "foo@bar.com"
 }
@@ -1031,7 +1032,9 @@ or undefined data, then the server has the option to:
 
 Note that if data that is defined to be immutable is missing from the
 request, then that *should* be ignored by the server, regardless of the
-above policy.
+above policy. `PUT` requests must only apply to the requested resource
+and do not descend into embedded resources, in the presence of a
+collection.
 
 `DELETE` requests do not require a request body.
 
@@ -1067,9 +1070,7 @@ As such, `LINK` and `UNLINK` request support is not defined.
 
 ## Examples
 
-**TODO: Update these to correspond with the new stuff**
-
-Minimal:
+**Minimal:**
 
 ```json
 {
@@ -1079,7 +1080,7 @@ Minimal:
 }
 ```
 
-Simple state, with linked data:
+**Simple, untyped state, with linked data:**
 
 ```json
 {
@@ -1088,20 +1089,14 @@ Simple state, with linked data:
     "manager": "/people/bar"
   },
   "state": {
-    "name": {
-      "value": "Joe Bloggs"
-    },
-    "mail": {
-      "value": "j.bloggs@example.com"
-    },
-    "manager": {
-      "value": "President Business"
-    }
+    "name":    "Joe Bloggs",
+    "mail":    "j.bloggs@example.com",
+    "manager": "President Business"
   }
 }
 ```
 
-Typed state:
+**Typed state:**
 
 ```json
 {
@@ -1109,9 +1104,7 @@ Typed state:
     "self": "/people/foo"
   },
   "state": {
-    "id": {
-      "value": 123
-    },
+    "id": 123,
     "name": {
       "value": "Joe Bloggs",
       "type": {
@@ -1131,7 +1124,7 @@ Typed state:
       "value": "/9j/4AAQSk...",
       "type": {
         "primitive": "text",
-        "subtype":   "image/jpeg",
+        "subtype":   "image/jpeg;base64",
         "label":     "Avatar",
         "quantity":  "?"
       }
@@ -1161,7 +1154,24 @@ Typed state:
 }
 ```
 
-Typed collection, with documentation and subordinate contract relations:
+**Untyped, simplex collection:**
+
+```json
+{
+  "links": {
+    "self":       "/people",
+    "collection": "/people/{id}"
+  },
+  "state": {
+    "collection": ["foo", "bar", "quux"]
+  }
+}
+```
+
+See earlier for an example of a typed simplex and complex collection.
+
+**Typed, simplex collection, with documentation and subordinate contract
+relations:**
 
 ```json
 {
@@ -1204,7 +1214,7 @@ Typed collection, with documentation and subordinate contract relations:
 }
 ```
 
-Paginated linked collection:
+**Paginated linked collection, with a simple foreign resource:**
 
 ```json
 {
@@ -1213,12 +1223,14 @@ Paginated linked collection:
     "prev":   "/departments/hr?slice=:3",
     "next":   "/departments/hr?slice=6:9",
     "base":   "/departments/hr",
-    "people": "/departments/hr/{person}"
+    "people": "/departments/hr/{person}",
+    "logo": {
+      "href":   "/assets/logo.png",
+      "accept": "image/png"
+    }
   },
   "state": {
-    "id": {
-      "value": "hr"
-    },
+    "id": "hr",
     "description": {
       "value": "Human Resources",
       "type": {
@@ -1334,7 +1346,7 @@ its hegemony in the browser space, which represents a significant vector
 for client development -- hypr has been designed with JavaScript idioms
 in mind, simply to facilitate usage.
 
-**Isn't hypr's typing syntax a bit complex?**
+**Isn't hypr's typing syntax a *bit* complex?**
 
 The type annotation syntax has been designed with progressive
 enhancement in mind. That is, the degree of expressiveness is the
