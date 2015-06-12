@@ -274,10 +274,47 @@ considered immutable and inherit its type from its JSON primitive type.
 This is clearly limiting, but allowed.
 
 If there is a collection element -- i.e., where the state key matches a
-link relation with a templated IRI -- then its value must be a
-(potentially empty) JSON array of valid/existing entities per its
-template key. For example:
+link relation with a templated IRI -- then its value must be one of two
+things:
 
+* Complex: A (potentially empty) JSON array of fully embedded hypr
+  representations, corresponding to the subordinate resources.
+
+* Simplex: A (potentially empty) JSON array of valid/existing
+  subordinate resource names, per the template key as a means of
+  dereference.
+
+The depth at which collections are embedded (i.e., for collections of
+collections of...) must be set by the server; either globally or at a
+resource level. When the embedding depth reaches zero, then the
+representation should switch to the simplex representation. For example,
+a depth of one would embed the first level of subordinates in their
+entirety, but second level collections would be represented in simplex
+(thus they can be dereferenced, but not manipulated or inspected until
+doing so).
+
+Server implementations may wish to specify a means for limitless
+embedding -- i.e., as collections are guaranteed to not contain
+non-trivial cycles, this amounts to embedding the entire subtree --
+although this may not be a particularly useful feature! The depth
+setting may also be overridable on request (e.g., using a proprietary
+HTTP header). Also note that there is no duplex form, where simplex and
+complex representations are mixed.
+
+Clearly the complex form necessitates subordinate loops being included,
+hence providing their means of dereference. However, as each subordinate
+is necessarily of the same type, this would be at the expense of
+duplicating information. While the bandwidth impact of doing so may be
+mitigated by HTTP compression, this redundantly complicates the
+representation. To resolve this -- and the related problem of not
+supplying *enough* type information for simplex embedding -- the
+subordinate type is lifted out from the embedded state and represented
+in the collection's subtype.
+
+The exact mechanics of this are discussed in the next section, but the
+following serve as an example:
+
+**Simplex**
 ```json
 {
   "links": {
@@ -286,28 +323,98 @@ template key. For example:
   },
   "state": {
     "collection": {
-      "value": ["foo", "bar", "quux"]
+      "value": ["foo", "bar", "quux"],
+      "type": {
+        "primitive": "collection",
+        "subtype": {
+          "id": {
+            "primitive": "text",
+            "mutable":   false
+          },
+          "name": {
+            "primitive": "text",
+            "label":     "Full Name"
+          }
+        }
+      }
     }
   }
 }
 ```
 
-**TODO: Collection could be an array of objects, where tag matches
-object key (nothing to stop duplicates); or an object, with key matching
-tag (duplicates state recursively).**
+Note that the simplex form can omit the type definition entirely -- the
+fact that it's a collection can be inferred from the templated IRI --
+making it impossible to `POST` to the collection and forcing any client
+to assume type information from its JSON primitives. This gives a
+minimal representation which may be appropriate in read-only scenarios.
 
-Here `collection` has been chosen as the collection element key, however
-it can be arbitrary and should be chosen to avoid collisions with other
-state elements while, ideally, remaining meaningful (e.g., the same as
-the IRI's basename would probably be appropriate; `people` in this
-example).
+**Complex**
+```json
+{
+  "links": {
+    "self":       "/people",
+    "collection": "/people/{id}"
+  },
+  "state": {
+    "collection": {
+      "value": [
+        {
+          "links": {
+            "self": "/people/foo"
+          },
+          "state": {
+            "id":   "foo",
+            "name": "Joe Bloggs"
+          }
+        },
+        {
+          "links": {
+            "self": "/people/bar"
+          },
+          "state": {
+            "id":   "bar",
+            "name": "President Business"
+          }
+        },
+        {
+          "links": {
+            "self": "/people/quux"
+          },
+          "state": {
+            "id":   "quux",
+            "name": "Darth Vader"
+          }
+        }
+      ],
+      "type": {
+        "primitive": "collection",
+        "subtype": {
+          "id": {
+            "primitive": "text",
+            "mutable":   false
+          },
+          "name": {
+            "primitive": "text",
+            "label":     "Name"
+          }
+        }
+      }
+    }
+  }
+}
+```
 
-Thus collections are minimally embedded into vertices, insofar as only
-enough information is present to be able to dereference (and, discussed
-later, create) items. It is thus clearly inapplicable for key queries to
-descend into collections; however, the presence of a collection should
-be transparent to the query (i.e., it is always present in the
-representation).
+Here `collection` has been chosen as the collection element key for
+clarity, however it can be arbitrary and should be chosen to avoid
+collisions with other state elements while, ideally, remaining
+meaningful (e.g., the same as the IRI's basename would probably be
+appropriate; `people` in this example seems fitting).
+
+When collections are only minimally embedded into vertices (i.e., the
+simplex case, when only enough information is present to dereference) it
+is clearly inapplicable for key queries to descend into them. However,
+the presence of a collection should always be transparent to the query
+(i.e., it is always present in the representation).
 
 #### Type Definitions
 
