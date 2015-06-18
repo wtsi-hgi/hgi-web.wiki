@@ -410,7 +410,7 @@ Next > [hypr: A Hypermedia Type](hypr)
 
 6. Fielding, R. T. (2000)
    [Architectural Styles and the Design of Network-Based Software Architectures](http://www.ics.uci.edu/~fielding/pubs/dissertation/top.htm);
-   University of California, Urvine; PhD Thesis
+   University of California, Irvine; PhD Thesis
 
 7. Crocker, D. *(ed.)* et al (2008)
    [Augmented BNF for Syntax Specifications: ABNF](http://tools.ietf.org/rfc/rfc5234.txt);

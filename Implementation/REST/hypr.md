@@ -1383,7 +1383,7 @@ Next > [Procedural-Graph Interface](PGI)
 
 2.  Fielding, R. T. (2000)
     [Architectural Styles and the Design of Network-Based Software Architectures](http://www.ics.uci.edu/~fielding/pubs/dissertation/top.htm);
-    University of California, Urvine; PhD Thesis
+    University of California, Irvine; PhD Thesis
 
 3.  Bray, T. *(ed.)* (2014)
     [The JavaScript Object Notation (JSON) Data Interchange Format](http://tools.ietf.org/rfc/rfc7159.txt);

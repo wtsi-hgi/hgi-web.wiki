@@ -295,7 +295,7 @@ Next > [Modelling the Graph](REST)
 
 1.  Fielding, R. T. (2000)
     [Architectural Styles and the Design of Network-Based Software Architectures](http://www.ics.uci.edu/~fielding/pubs/dissertation/top.htm);
-    University of California, Urvine; PhD Thesis
+    University of California, Irvine; PhD Thesis
 
 2.  Fowler, M. (2010), based on Richardson, L. (2008)
     [Richardson Maturity Model](http://martinfowler.com/articles/richardsonMaturityModel.html)
