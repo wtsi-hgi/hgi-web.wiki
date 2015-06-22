@@ -1360,6 +1360,10 @@ familiarity, brevity and functionality. Representations are largely for
 machine consumption and generation, but have nonetheless been designed
 to be tractable to human users.
 
+**Why subtype text as an IRI when you already have links?**
+
+Good question... This may change!
+
 ## Acknowledgements
 
 Per the discussion on [hypermedia](Hypermedia), the best ideas from
