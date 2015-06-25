@@ -1364,6 +1364,57 @@ to be tractable to human users.
 
 Good question... This may change!
 
+**Why allow collapsable structures?**
+
+Many hypr structures have two forms: a hash of various options (some of
+which may be omitted) and a short, scalar form which corresponds to the
+fundamental option and assumes defaults for the rest. 
+
+The clearest example is state element values, which are considered
+immutable and inherit their type from their JSON type in the short form,
+contra to their full form fidelity. That is, compare the following
+`state` block:
+
+```json
+{
+  "someElement": "some value"
+}
+```
+
+...versus this one:
+
+```json
+{
+  "someElement": {
+    "value": "some value",
+    "type": {
+      "primitive": "text",
+      "mutable":   false
+    }
+  }
+}
+```
+
+These representations are equivalent. From a human perspective, the
+short form makes sense, in that it's highly tractable. However, the
+primary consumer of the data will be software and, with this
+inconsistent interface, it would need to be written to either check
+which form it is dealing with, or "upsample" all short forms at runtime.
+
+This is thus a valid concern, as it introduces (arguably) needless
+complexity in the name of readability. However, making such a clear
+distinction for immutable data, we believe, pushes the balance in our
+favour. Although only just!
+
+(The bandwidth saving is quite trivial, so doesn't factor into the
+decision. However, for a service that deals with primarily read-only
+data, this *may* be beneficial.)
+
+In other places where this collapsing is allowed, the short form is
+considered to be the primary form, insofar as it's more likely to be
+used. The expanded form is used to tweak defaults and, likewise, make a
+clear semantic distinction between model classes.
+
 ## Acknowledgements
 
 Per the discussion on [hypermedia](Hypermedia), the best ideas from
