@@ -7,6 +7,7 @@ services stack.
 * Presentations
   * [Isomorphic JavaScript](https://speakerdeck.com/xophmeister/isomorphic-javascript)
   * [HTTP and Me (How I Learned to HATEOAS and Love to REST)](https://speakerdeck.com/xophmeister/http-and-me)
+  * [RESTfulness for the Rest of Us](https://speakerdeck.com/xophmeister/restfulness-for-the-rest-of-us)
 * Implementation
   * [Security](Security)
   * On RESTfulness
